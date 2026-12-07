@@ -28,6 +28,8 @@ cover it (`coverAccept`).
 6. `no_confirmation`: so a test that accepts `μ` with probability at least `1 - α`, and accepts
    every distribution that fails by `η / 2` with probability at most `β`, needs
    `n ≥ (1 - η) / η * log ((1 - α) / β)` samples.
+7. `no_confirmation_of_subset`: the same bound for a test of any class whose members are all
+   covered by `N` balls of radius `r`.
 
 `iid_exists_forall_mem_le` is the simpler bound for a finite list of candidate sets.
 -/
@@ -575,6 +577,23 @@ theorem no_confirmation (vol : Measure E) [vol.IsAddHaarMeasure] (μ : Measure E
     (1 - η) / η * Real.log ((1 - α) / β) ≤ n := by
   obtain ⟨ν, hνprob, hfar, hdom⟩ := exists_alternative vol μ N hr hε hη0.le hη1.le
   exact sample_size_ge hη0 hη1 hα hβ hdom A hμA (hrej ν hνprob hfar)
+
+/-- **The same bound for every smaller class.** Let `𝓜` be any class of sets, each covered by
+`N` balls of radius `r`: for instance a class of manifolds with such covers. A test that accepts
+some `μ` with probability at least `1 - α`, and accepts with probability at most `β` every
+distribution that leaves mass at least `η / 2` farther than `ε` from every member of `𝓜`, needs
+`n ≥ (1 - η) / η * log ((1 - α) / β)`. A distribution that is far from every set covered by `N`
+balls is far from every member of `𝓜`, so such a test meets the conditions of
+`no_confirmation`. -/
+theorem no_confirmation_of_subset (vol : Measure E) [vol.IsAddHaarMeasure] (μ : Measure E)
+    [IsProbabilityMeasure μ] {𝓜 : Set (Set E)} (N : ℕ) {r ε η α β : ℝ}
+    (h𝓜 : 𝓜 ⊆ coveredSets N r) (hr : 0 ≤ r) (hε : 0 ≤ ε) (hη0 : 0 < η) (hη1 : η < 1)
+    (hα : α < 1) (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E)) (hμA : 1 - α ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
+      (∀ M ∈ 𝓜, ENNReal.ofReal (η / 2) ≤ ν (cthickening ε M)ᶜ) → (iid ν n).real A ≤ β) :
+    (1 - η) / η * Real.log ((1 - α) / β) ≤ n :=
+  no_confirmation vol μ N hr hε hη0 hη1 hα hβ A hμA fun ν hν hfar =>
+    hrej ν hν fun M hM => hfar M (h𝓜 hM)
 
 end NoConfirmation
 

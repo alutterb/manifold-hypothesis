@@ -119,6 +119,7 @@ open ManifoldHypothesis
 #print axioms mix_far_of_density
 #print axioms exists_alternative
 #print axioms no_confirmation
+#print axioms no_confirmation_of_subset
 #print axioms exists_empirical_iid_ge
 #print axioms reject_le_of_empirical
 #print axioms no_refutation_exact
