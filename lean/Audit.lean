@@ -83,6 +83,7 @@ open ManifoldHypothesis
 #print axioms not_onSet_of_locallyLowerDim
 #print axioms IsSubmanifold.locallyLowerDim
 #print axioms not_onSet_of_isSubmanifold
+#print axioms not_onSet_iUnion_isSubmanifold
 #print axioms not_onSet_graphCurve
 #print axioms not_hypothesis_graphCurves_zero
 #print axioms conv_absolutelyContinuous_vol
@@ -128,6 +129,7 @@ open ManifoldHypothesis
 #print axioms no_confirmation
 #print axioms no_confirmation_of_subset
 #print axioms exists_empirical_iid_ge
+#print axioms exists_empirical_iid_real_ge
 #print axioms reject_le_of_empirical
 #print axioms no_refutation_exact
 #print axioms no_confirmation_exact
@@ -141,6 +143,7 @@ open ManifoldHypothesis
 -- Testing when some of the mass may stray.
 #print axioms pi_count_ge_le
 #print axioms tolerantAccept_zero
+#print axioms exists_hypothesis_coverAccept_le
 #print axioms iid_tolerantAccept_le
 #print axioms iid_tolerantAccept_compl_le
 #print axioms tolerant_test_accepts
@@ -153,3 +156,9 @@ open ManifoldHypothesis
 #print axioms no_confirmation_stray_example_wide
 #print axioms no_confirmation_stray_example
 #print axioms uniformBall_covered_not_submanifold
+
+-- The size of the class.
+#print axioms hypothesis_coveredSets_empirical
+#print axioms reject_le_of_covered
+#print axioms sq_ge_of_covered
+#print axioms sq_ge_of_covered_example

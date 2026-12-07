@@ -2,7 +2,7 @@ module
 
 public import ManifoldHypothesis.Exact
 public import ManifoldHypothesis.Tolerant
-public import ManifoldHypothesis.Untestable
+public import ManifoldHypothesis.ClassSize
 
 /-!
 # Worked numbers
@@ -26,6 +26,9 @@ that Lean checks the arithmetic as well.
    fewer than 277.
 6. `uniformBall_covered_not_submanifold`: a distribution can satisfy the hypothesis for the
    covered class exactly and sit on no submanifold of lower dimension.
+7. `sq_ge_of_covered_example`: with errors of a twentieth, every test of the class covered by a
+   hundred balls needs at least 10 samples, and of the class covered by ten thousand balls at
+   least 95.
 -/
 
 @[expose] public section
@@ -230,6 +233,32 @@ theorem uniformBall_covered_not_submanifold (vol : Measure E) [vol.IsAddHaarMeas
   · intro k d M hM hk hd
     exact not_onSet_of_isSubmanifold vol
       (Measure.absolutelyContinuous_of_le_smul (uniformBall_le vol R)) hM hk hd
+
+omit [Nontrivial E] in
+/-- With errors of a twentieth each, every test of the class covered by a hundred balls needs at
+least 10 samples, and every test of the class covered by ten thousand balls at least 95. -/
+theorem sq_ge_of_covered_example {n : ℕ} {r : ℝ} (hr : 0 ≤ r) {R : Set (Fin n → E)}
+    (hR : MeasurableSet R) (ν : Measure E) [IsProbabilityMeasure ν]
+    (hν : 1 - 1 / 20 ≤ (iid ν n).real R) :
+    ((∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis (coveredSets 100 r) μ 0 0 →
+        (iid μ n).real R ≤ 1 / 20) → 10 ≤ n) ∧
+      ((∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis (coveredSets 10000 r) μ 0 0 →
+        (iid μ n).real R ≤ 1 / 20) → 95 ≤ n) := by
+  constructor
+  · intro h
+    have h1 := sq_ge_of_covered (N := 100) (by norm_num) hr hR h ν hν
+    by_contra hlt
+    have h2 : (n : ℝ) ≤ 9 := by exact_mod_cast Nat.le_of_lt_succ (not_le.1 hlt)
+    have h3 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    push_cast at h1
+    nlinarith
+  · intro h
+    have h1 := sq_ge_of_covered (N := 10000) (by norm_num) hr hR h ν hν
+    by_contra hlt
+    have h2 : (n : ℝ) ≤ 94 := by exact_mod_cast Nat.le_of_lt_succ (not_le.1 hlt)
+    have h3 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    push_cast at h1
+    nlinarith
 
 end Tests
 

@@ -8,4 +8,5 @@ public import ManifoldHypothesis.Spread
 public import ManifoldHypothesis.Testing
 public import ManifoldHypothesis.Tolerant
 public import ManifoldHypothesis.Untestable
+public import ManifoldHypothesis.ClassSize
 public import ManifoldHypothesis.Examples

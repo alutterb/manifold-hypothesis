@@ -16,6 +16,7 @@ however large, helps to tell which.
    list. For some list, every event `R` has at least `((m + 1 - n) / m) ^ n` times the chance it
    has for `n` direct draws from `ν`. The reason is that `n` draws from a long list rarely pick
    the same entry twice, and when they do not, they are `n` direct draws.
+   `exists_empirical_iid_real_ge` says the same with the factor `1 - n ^ 2 / m`.
 2. `reject_le_of_empirical`: so a test that rejects with probability at most `α` whenever the
    data come from a finite list rejects with probability at most `α` on any data at all.
 3. `no_refutation_exact`: a finite list of points lies on a smooth curve
@@ -198,6 +199,45 @@ theorem exists_empirical_iid_ge (ν : Measure X) [IsProbabilityMeasure ν] {n m 
   obtain ⟨Y, hY⟩ := exists_lintegral_le hfin
   exact ⟨Y, hlower.trans hY⟩
 
+/-- **The same in real numbers, with a simpler factor.** For a list of `m ≥ n` points, the
+factor `((m + 1 - n) / m) ^ n` is at least `1 - n ^ 2 / m`. So for some list of `m` points, `n`
+picks from it land in `R` with at least `1 - n ^ 2 / m` times the probability that `n` draws from
+`ν` do. -/
+theorem exists_empirical_iid_real_ge (ν : Measure X) [IsProbabilityMeasure ν] {n m : ℕ}
+    (hm : 0 < m) (hnm : n ≤ m) {R : Set (Fin n → X)} (hR : MeasurableSet R) :
+    ∃ Y : Fin m → X,
+      (1 - (n : ℝ) ^ 2 / m) * (iid ν n).real R ≤ (iid (empirical Y) n).real R := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  obtain ⟨Y, hY⟩ := exists_empirical_iid_ge ν hm hR
+  have := empirical_isProbabilityMeasure hm Y
+  refine ⟨Y, ?_⟩
+  have hreal : ((m + 1 - n : ℕ) : ℝ) ^ n * ((m : ℝ)⁻¹) ^ n * (iid ν n).real R ≤
+      (iid (empirical Y) n).real R := by
+    have h1 := ENNReal.toReal_mono (measure_ne_top _ _) hY
+    rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_pow,
+      ENNReal.toReal_inv, ENNReal.toReal_natCast, ENNReal.toReal_natCast] at h1
+    exact h1
+  -- `((m + 1 - n) / m) ^ n ≥ 1 - n ^ 2 / m`
+  have hbern : 1 - (n : ℝ) ^ 2 / m ≤ ((m + 1 - n : ℕ) : ℝ) ^ n * ((m : ℝ)⁻¹) ^ n := by
+    have hcast : ((m + 1 - n : ℕ) : ℝ) = (m : ℝ) + 1 - n := by
+      rw [Nat.cast_sub (hnm.trans (Nat.le_succ m))]
+      push_cast
+      ring
+    have hge : 1 - (n : ℝ) / m ≤ ((m + 1 - n : ℕ) : ℝ) * (m : ℝ)⁻¹ := by
+      rw [hcast]
+      field_simp
+      linarith
+    have hnm' : (n : ℝ) / m ≤ 1 := by
+      rw [div_le_one hmR]
+      exact_mod_cast hnm
+    have h0 : 0 ≤ 1 - (n : ℝ) / m := by linarith
+    calc 1 - (n : ℝ) ^ 2 / m = 1 + (n : ℝ) * (-((n : ℝ) / m)) := by ring
+      _ ≤ (1 + -((n : ℝ) / m)) ^ n := one_add_mul_le_pow (by linarith) n
+      _ = (1 - (n : ℝ) / m) ^ n := by ring_nf
+      _ ≤ (((m + 1 - n : ℕ) : ℝ) * (m : ℝ)⁻¹) ^ n := pow_le_pow_left₀ h0 hge n
+      _ = ((m + 1 - n : ℕ) : ℝ) ^ n * ((m : ℝ)⁻¹) ^ n := mul_pow _ _ _
+  exact (mul_le_mul_of_nonneg_right hbern measureReal_nonneg).trans hreal
+
 /-- **No power against anything.** Let `R` be the set of samples on which a test rejects. If the
 test rejects with probability at most `α` whenever the data are picks from a finite list, then it
 rejects with probability at most `α` whatever the distribution of the data. -/
@@ -216,40 +256,13 @@ theorem reject_le_of_empirical {n : ℕ} {R : Set (Fin n → X)} (hR : Measurabl
   have hmR : (0 : ℝ) < m := by exact_mod_cast hmpos
   have hkm : ((n : ℝ) ^ 2 / (p - α)) < m :=
     hk.trans_le (by exact_mod_cast le_max_left k (n + 1))
-  obtain ⟨Y, hY⟩ := exists_empirical_iid_ge ν hmpos hR
-  have := empirical_isProbabilityMeasure hmpos Y
-  have hreal : ((m + 1 - n : ℕ) : ℝ) ^ n * ((m : ℝ)⁻¹) ^ n * p ≤ (iid (empirical Y) n).real R := by
-    have h1 := ENNReal.toReal_mono (measure_ne_top _ _) hY
-    rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_pow,
-      ENNReal.toReal_inv, ENNReal.toReal_natCast, ENNReal.toReal_natCast] at h1
-    exact h1
-  -- `((m + 1 - n) / m) ^ n ≥ 1 - n ^ 2 / m`
-  have hbern : 1 - (n : ℝ) ^ 2 / m ≤ ((m + 1 - n : ℕ) : ℝ) ^ n * ((m : ℝ)⁻¹) ^ n := by
-    have hcast : ((m + 1 - n : ℕ) : ℝ) = (m : ℝ) + 1 - n := by
-      rw [Nat.cast_sub (hmn.trans (Nat.le_succ m))]
-      push_cast
-      ring
-    have hge : 1 - (n : ℝ) / m ≤ ((m + 1 - n : ℕ) : ℝ) * (m : ℝ)⁻¹ := by
-      rw [hcast]
-      field_simp
-      linarith
-    have hnm : (n : ℝ) / m ≤ 1 := by
-      rw [div_le_one hmR]
-      exact_mod_cast hmn
-    have h0 : 0 ≤ 1 - (n : ℝ) / m := by linarith
-    calc 1 - (n : ℝ) ^ 2 / m = 1 + (n : ℝ) * (-((n : ℝ) / m)) := by ring
-      _ ≤ (1 + -((n : ℝ) / m)) ^ n := one_add_mul_le_pow (by linarith) n
-      _ = (1 - (n : ℝ) / m) ^ n := by ring_nf
-      _ ≤ (((m + 1 - n : ℕ) : ℝ) * (m : ℝ)⁻¹) ^ n := pow_le_pow_left₀ h0 hge n
-      _ = ((m + 1 - n : ℕ) : ℝ) ^ n * ((m : ℝ)⁻¹) ^ n := mul_pow _ _ _
-  have hp0 : 0 ≤ p := measureReal_nonneg
+  obtain ⟨Y, hY⟩ := exists_empirical_iid_real_ge ν hmpos hmn hR
   have hgap : 0 < p - α := by linarith
   have hsmall : (n : ℝ) ^ 2 / m < p - α := by
     rw [div_lt_iff₀ hmR]
     rw [div_lt_iff₀ hgap] at hkm
     linarith
-  have hchain : (1 - (n : ℝ) ^ 2 / m) * p ≤ α :=
-    (mul_le_mul_of_nonneg_right hbern hp0).trans (hreal.trans (h m Y hmpos))
+  have hchain : (1 - (n : ℝ) ^ 2 / m) * p ≤ α := hY.trans (h m Y hmpos)
   have hn2 : 0 ≤ (n : ℝ) ^ 2 / m := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hp1 hn2]
 

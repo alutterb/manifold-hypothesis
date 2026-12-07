@@ -20,7 +20,8 @@ on a ball, and anything observed through noise that has a density are of this ki
    charts (`IsSubmanifold`, the definition of Fefferman, Mitter and Narayanan) of dimension below
    that of the space is such a set, so no probability distribution with a density sits on one.
    `not_onSet_graphCurve` and `not_hypothesis_graphCurves_zero` say this for the curves of the
-   unbounded class, in dimension two or more.
+   unbounded class, in dimension two or more. `not_onSet_iUnion_isSubmanifold` says it for a
+   countable union of submanifolds whose dimensions may differ.
 6. `conv_absolutelyContinuous_vol` and `not_onSet_of_noise`: adding independent noise that has a
    density, however small, gives a distribution with a density. Data on a manifold, measured with
    such noise, are no longer on any manifold of lower dimension.
@@ -217,6 +218,23 @@ theorem not_onSet_of_isSubmanifold (vol : Measure E) [vol.IsAddHaarMeasure] {μ 
     [IsProbabilityMeasure μ] (hμ : μ ≪ vol) {k : WithTop ℕ∞} {d : ℕ} {M : Set E}
     (hM : IsSubmanifold k d M) (hk : k ≠ 0) (hd : d < Module.finrank ℝ E) : ¬ OnSet μ M :=
   not_onSet_of_locallyLowerDim vol hμ (hM.locallyLowerDim hk hd)
+
+/-- **The exact reading fails for a union of manifolds too.** A probability distribution that
+gives mass zero to sets of volume zero does not sit on any countable union of submanifolds of
+dimension below that of the space. The dimensions may differ from one to the next. -/
+theorem not_onSet_iUnion_isSubmanifold (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Measure E}
+    [IsProbabilityMeasure μ] (hμ : μ ≪ vol) {ι : Type*} [Countable ι] {k : ι → WithTop ℕ∞}
+    {d : ι → ℕ} {M : ι → Set E} (hM : ∀ i, IsSubmanifold (k i) (d i) (M i)) (hk : ∀ i, k i ≠ 0)
+    (hd : ∀ i, d i < Module.finrank ℝ E) : ¬ OnSet μ (⋃ i, M i) := by
+  intro h
+  have h0 : μ (⋃ i, M i) = 0 :=
+    measure_iUnion_null fun i =>
+      measure_eq_zero_of_locallyLowerDim vol hμ ((hM i).locallyLowerDim (hk i) (hd i))
+  have h1 : (1 : ℝ≥0∞) ≤ 0 := by
+    calc (1 : ℝ≥0∞) = μ univ := measure_univ.symm
+      _ ≤ μ (⋃ i, M i) + μ (⋃ i, M i)ᶜ := measure_univ_le_add_compl _
+      _ = 0 := by rw [h0, h, add_zero]
+  exact absurd h1 (by simp)
 
 /-- **In dimension two or more, no distribution with a density sits on a graph curve.** -/
 theorem not_onSet_graphCurve (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Measure E}

@@ -7,7 +7,8 @@ public import ManifoldHypothesis.Testing
 
 The covering test of `Testing.lean` accepts a sample only when `N` balls cover all of it. It is
 the right test for the reading with no stray mass. When a fraction `δ` of the mass may lie far
-from the set, a fraction of the sample will too, and that test rejects.
+from the set, a fraction of the sample will too, and that test rejects
+(`exists_hypothesis_coverAccept_le`).
 
 **A test that allows for it.** The tolerant covering test accepts a sample when `N` closed balls
 of radius `r + ε` cover all of it but at most `k` points (`tolerantAccept`).
@@ -484,6 +485,44 @@ theorem tolerant_test_rejects_of_sample_size {μ : Measure E} [IsProbabilityMeas
     _ = β := by rw [one_div, Real.log_inv, neg_neg, Real.exp_log hβ]
 
 end Normed
+
+/-! ### The covering test under stray mass -/
+
+section CoveringStray
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [Nontrivial E] [MeasurableSpace E] [BorelSpace E]
+
+/-- **With stray mass allowed, the covering test is the wrong test.** For every stray mass `δ`
+there is a distribution that satisfies the hypothesis with stray mass `δ` and that the covering
+test accepts with probability at most `n ^ N * (1 - δ / 2) ^ (n - N)`, which goes to zero as the
+sample grows when `δ > 0`. The distribution puts mass `1 - δ` on one point and spreads the rest
+over a large ball. -/
+theorem exists_hypothesis_coverAccept_le (vol : Measure E) [vol.IsAddHaarMeasure] {N : ℕ}
+    (hN : 0 < N) {r ε δ : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) :
+    ∃ μ : Measure E, IsProbabilityMeasure μ ∧ Hypothesis (coveredSets N r) μ ε δ ∧
+      ∀ n : ℕ, 0 < n → iid μ n (coverAccept N (r + ε) n) ≤
+        (n : ℝ≥0∞) ^ N * (1 - ENNReal.ofReal (δ / 2)) ^ (n - N) := by
+  obtain ⟨ν, hν, hfar, hdom⟩ := exists_alternative vol (Measure.dirac (0 : E)) N hr
+    (by positivity : (0 : ℝ) ≤ r + 2 * ε) hδ0 hδ1
+  refine ⟨ν, hν, ⟨{0}, ?_, ?_⟩, fun n hn => covering_test_rejects hn hr hε hfar⟩
+  · -- one point is covered by `N` balls
+    have h := coveredBy_of_card_le ({0} : Finset E) hr (N := N)
+      (by rw [Finset.card_singleton]; exact hN)
+    rw [Finset.coe_singleton] at h
+    exact h
+  · -- all but `δ` of the mass is at that point
+    have h0 : ENNReal.ofReal (1 - δ) ≤ ν {0} := by simpa using hdom {0}
+    have h1 : ν ({0} : Set E)ᶜ ≤ ENNReal.ofReal δ := by
+      rw [prob_compl_eq_one_sub (measurableSet_singleton 0)]
+      calc 1 - ν {0} ≤ 1 - ENNReal.ofReal (1 - δ) := tsub_le_tsub_left h0 1
+        _ = ENNReal.ofReal δ := by
+            rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ (by linarith)]
+            congr 1
+            ring
+    exact (measure_mono (compl_subset_compl.2 (self_subset_cthickening _))).trans h1
+
+end CoveringStray
 
 /-! ### What no test can do when some mass may stray -/
 
