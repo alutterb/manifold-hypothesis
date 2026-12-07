@@ -42,8 +42,11 @@ margin goes to zero. For the class of all sets covered by `N` balls, a second co
    Both bounds follow with `q = δ`, whenever `(δ + g) * (N + m) ≤ m`.
 7. `no_confirmation_stray_wide_ball`: a ball of radius `R > (2 * N - 1) * (r + ε₁)` holds `2 * N`
    such points on a line through its centre.
+8. `no_confirmation_stray_orthonormal`: when the distance comes from an inner product and the
+   space has at least `N` dimensions, a ball with `R ^ 2 > 2 * (r + ε₁) ^ 2` holds `2 * N` such
+   points, namely `N` orthonormal vectors scaled by `R` and their negatives.
 
-Items 5 to 7 are about the class of all sets covered by `N` balls. They do not carry over to a
+Items 5 to 8 are about the class of all sets covered by `N` balls. They do not carry over to a
 class inside it, such as a class of manifolds of bounded volume and reach, because the proof needs
 a member of the class that holds the first `N` points.
 -/
@@ -485,5 +488,61 @@ theorem no_confirmation_stray_wide_ball [Nontrivial E] {N : ℕ} (hN : 0 < N)
   nlinarith
 
 end Separated
+
+section Orthonormal
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [MeasurableSpace F]
+  [BorelSpace F]
+
+/-- **The same for a ball in a space of many dimensions.** Let the distance come from an inner
+product, and let `v` be `N` orthonormal vectors. If `2 * (r + ε₁) ^ 2 < R ^ 2`, the `2 * N`
+points `R • v i` and `-(R • v i)` lie in the closed ball of radius `R`, and any two of them are
+more than `2 * (r + ε₁)` apart. So the two bounds of `no_confirmation_stray_separated` hold for a
+test that is promised only data in that ball, when `δ + g ≤ 1 / 2`. -/
+theorem no_confirmation_stray_orthonormal {N : ℕ} (hN : 0 < N) {v : Fin N → F}
+    (hv : Orthonormal ℝ v) {r ε₀ ε₁ δ g α β R : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hR0 : 0 < R)
+    (hR : 2 * (r + ε₁) ^ 2 < R ^ 2)
+    (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + g ≤ 1 / 2) (hα : α < 1) (hβ : 0 < β) {n : ℕ}
+    (A : Set (Fin n → F))
+    (hacc : ∀ μ : Measure F, IsProbabilityMeasure μ → OnSet μ (closedBall 0 R) →
+      Hypothesis (coveredSets N r) μ ε₀ δ → 1 - α ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure F, IsProbabilityMeasure ν → OnSet ν (closedBall 0 R) →
+      FarFromAll ν N r ε₁ (δ + g) → (iid ν n).real A ≤ β) :
+    (1 - δ - g) / g * Real.log ((1 - α) / β) ≤ n ∧
+      (δ + g) * (1 - δ - g) / g ^ 2 * Real.log ((1 - α) ^ 2 / β) ≤ n := by
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hnorm : ∀ i, ‖R • v i‖ = R := fun i => by
+    rw [norm_smul, hv.1 i, mul_one, Real.norm_eq_abs, abs_of_pos hR0]
+  -- two points of norm `R` whose inner product is not positive are far apart
+  have key : ∀ x y : F, ‖x‖ = R → ‖y‖ = R → inner ℝ x y ≤ 0 → 2 * (r + ε₁) < dist x y := by
+    intro x y hx hy hxy
+    have h1 : dist x y ^ 2 = ‖x‖ ^ 2 - 2 * inner ℝ x y + ‖y‖ ^ 2 := by
+      rw [dist_eq_norm, norm_sub_sq_real]
+    have h2 : (2 * (r + ε₁)) ^ 2 < dist x y ^ 2 := by
+      rw [h1, hx, hy]
+      nlinarith
+    exact lt_of_pow_lt_pow_left₀ 2 dist_nonneg h2
+  have hinner : ∀ i j, i ≠ j → inner ℝ (v i) (v j) = 0 := fun i j hij => hv.2 hij
+  have hself : ∀ i, inner ℝ (v i) (v i) = (1 : ℝ) := fun i => by
+    rw [real_inner_self_eq_norm_sq, hv.1 i, one_pow]
+  have hmem : ∀ x : F, ‖x‖ = R → x ∈ closedBall (0 : F) R := fun x hx => by
+    rw [mem_closedBall, dist_zero_right, hx]
+  refine no_confirmation_stray_separated (K := closedBall (0 : F) R) hN hN hr hε₁
+    (fun i => R • v i) (fun j => -(R • v j))
+    (fun i => hmem _ (hnorm i)) (fun j => hmem _ (by rw [norm_neg, hnorm j]))
+    (fun i j hij => key _ _ (hnorm i) (hnorm j) (by
+      rw [real_inner_smul_left, real_inner_smul_right, hinner i j hij]; simp))
+    (fun i j hij => key _ _ (by rw [norm_neg, hnorm i]) (by rw [norm_neg, hnorm j]) (by
+      rw [inner_neg_neg, real_inner_smul_left, real_inner_smul_right, hinner i j hij]; simp))
+    (fun i j => key _ _ (hnorm i) (by rw [norm_neg, hnorm j]) (by
+      rw [inner_neg_right, real_inner_smul_left, real_inner_smul_right]
+      by_cases hij : i = j
+      · subst hij
+        rw [hself i]
+        nlinarith
+      · rw [hinner i j hij]; simp)) hδ hg ?_ hα hβ A hacc hrej
+  nlinarith
+
+end Orthonormal
 
 end ManifoldHypothesis

@@ -219,3 +219,6 @@ open ManifoldHypothesis
 #print axioms no_confirmation_stray_separated
 #print axioms no_confirmation_stray_wide_ball
 #print axioms no_confirmation_stray_wide_ball_example
+#print axioms no_confirmation_stray_orthonormal
+#print axioms six_thousand_fifteen_le
+#print axioms no_confirmation_stray_orthonormal_example

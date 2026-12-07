@@ -38,9 +38,12 @@ that Lean checks the arithmetic as well.
 10. `no_confirmation_ball_example` and `no_confirmation_stray_sq_ball_example`: the floors of
     items 3 and 8 hold for a test that is promised only data in the unit ball, in 16 or more
     dimensions, for the class covered by a hundred balls of radius `r` with `r + ε ≤ 1 / 2`.
-11. `no_confirmation_stray_wide_ball_example`: for the class covered by a hundred balls of radius
-    `r` with `r + ε₁ ≤ 1 / 200`, and data in the unit ball of a space of any dimension, the job
-    of item 8 needs at least 6,015 samples.
+11. `no_confirmation_stray_orthonormal_example`: for the class of all sets covered by a hundred
+    balls of radius `r` with `r + ε₁ ≤ 1 / 2`, and data in the unit ball of a space of a hundred
+    or more dimensions whose distance comes from an inner product, the job of item 8 needs at
+    least 6,015 samples.
+12. `no_confirmation_stray_wide_ball_example`: the same number in a space of any dimension, when
+    `r + ε₁ ≤ 1 / 200`.
 -/
 
 @[expose] public section
@@ -294,6 +297,21 @@ theorem sixteen_thirty_two_le {n : ℕ}
   have hnat : 1631 < n := by exact_mod_cast hreal
   omega
 
+/-- The second bound of `no_confirmation_stray_separated` with `δ = 1 / 20`, `g = 1 / 200` and
+both errors `1 / 20` is more than 6,014. -/
+theorem six_thousand_fifteen_le {n : ℕ}
+    (h : ((1 : ℝ) / 20 + 1 / 200) * (1 - 1 / 20 - 1 / 200) / (1 / 200) ^ 2 *
+      Real.log ((1 - 1 / 20) ^ 2 / (1 / 20)) ≤ n) : 6015 ≤ n := by
+  have h1 : ((1 : ℝ) - 1 / 20) ^ 2 / (1 / 20) = 361 / 20 := by norm_num
+  have h2 : ((1 : ℝ) / 20 + 1 / 200) * (1 - 1 / 20 - 1 / 200) / (1 / 200) ^ 2 = 2079 := by
+    norm_num
+  rw [h1, h2] at h
+  have hl2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog := log_361_div_20_gt
+  have hreal : (6014 : ℝ) < n := by linarith
+  have hnat : 6014 < n := by exact_mod_cast hreal
+  omega
+
 /-- **The job of `no_confirmation_stray_example` needs 1,632 samples, not 277.** Suppose a test
 on `n`-samples accepts with probability at least 19/20 every distribution that satisfies the
 hypothesis for `N ≥ 1` balls with a twentieth of the mass allowed to stray, and accepts with
@@ -437,16 +455,41 @@ theorem no_confirmation_stray_wide_ball_example {r ε₀ ε₁ : ℝ} (hr : 0 �
     (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) hr hε₁ hR (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) A hacc
     fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar)).2
-  have h1 : ((1 : ℝ) - 1 / 20) ^ 2 / (1 / 20) = 361 / 20 := by norm_num
-  have h2 : ((1 : ℝ) / 20 + 1 / 200) * (1 - 1 / 20 - 1 / 200) / (1 / 200) ^ 2 = 2079 := by
-    norm_num
-  rw [h1, h2] at h
-  have hl2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
-  have hlog := log_361_div_20_gt
-  have hreal : (6014 : ℝ) < n := by linarith
-  have hnat : 6014 < n := by exact_mod_cast hreal
-  omega
+  exact six_thousand_fifteen_le h
 
 end Tests
+
+section Euclidean
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [MeasurableSpace F]
+  [BorelSpace F]
+
+/-- **In numbers.** Take the unit ball of a space of at least a hundred dimensions whose distance
+comes from an inner product, a hundred balls, and `r + ε₁ ≤ 1 / 2`. Suppose a test on `n`-samples
+accepts with probability at least 19/20 every distribution on the unit ball that satisfies the
+hypothesis with a twentieth of the mass allowed to stray, and accepts with probability at most
+1/20 every distribution on the unit ball that leaves at least 11/200 of its mass farther than `ε₁`
+from every set of the class. Then `n ≥ 6015`. -/
+theorem no_confirmation_stray_orthonormal_example [FiniteDimensional ℝ F]
+    (hD : 100 ≤ Module.finrank ℝ F) {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁)
+    (hrε : r + ε₁ ≤ 1 / 2) {n : ℕ} (A : Set (Fin n → F))
+    (hacc : ∀ μ : Measure F, IsProbabilityMeasure μ → OnSet μ (closedBall 0 1) →
+      Hypothesis (coveredSets 100 r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure F, IsProbabilityMeasure ν → OnSet ν (closedBall 0 1) →
+      FarFromAll ν 100 r ε₁ (11 / 200) → (iid ν n).real A ≤ 1 / 20) :
+    6015 ≤ n := by
+  have hv : Orthonormal ℝ fun i : Fin 100 => stdOrthonormalBasis ℝ F (Fin.castLE hD i) :=
+    (stdOrthonormalBasis ℝ F).orthonormal.comp _ (Fin.castLE_injective hD)
+  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
+  have hR : 2 * (r + ε₁) ^ 2 < (1 : ℝ) ^ 2 := by
+    have h0 : 0 ≤ r + ε₁ := add_nonneg hr hε₁
+    nlinarith
+  have h := (no_confirmation_stray_orthonormal (N := 100) (by norm_num) hv (δ := 1 / 20)
+    (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) hr hε₁ one_pos hR (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) A hacc
+    fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar)).2
+  exact six_thousand_fifteen_le h
+
+end Euclidean
 
 end ManifoldHypothesis
