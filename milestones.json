@@ -62,5 +62,13 @@
     "chunk": "chunks/07-compact.md",
     "review": "reviews/07-compact-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Attempts to break the claims, and where they stop",
+    "summary": "A reviewer found that our minimum sample sizes had been proved by imagining data far from where real data lie, so we proved them again for data kept inside a ball, fully in some cases and partly in others. The write-up lists each correction and says where the claims stop, namely that for surfaces of limited area and bending they rest on a published result we did not re-check.",
+    "chunk": "chunks/08-breaks.md",
+    "review": "reviews/08-breaks-round2.md",
+    "rounds": 2
   }
 ]
