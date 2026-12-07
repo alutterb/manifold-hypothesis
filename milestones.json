@@ -14,5 +14,13 @@
     "chunk": "chunks/01-terms.md",
     "review": "reviews/01-terms-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "With nothing bounded, every dataset fits",
+    "summary": "With no limit on the surface, every finite set of data points lies exactly on a smooth curve that never crosses itself. Every way of drawing data at random also puts all but any chosen sliver of its weight within any chosen distance of such a curve, so this version of the hypothesis is true of all data and cannot tell one dataset from another.",
+    "chunk": "chunks/02-unbounded.md",
+    "review": "reviews/02-unbounded-round1.md",
+    "rounds": 1
   }
 ]

@@ -1,6 +1,6 @@
 # 02. With nothing bounded, every sample is on a curve and every distribution is near one
 
-*Covers claims 1 (a) and 1 (b) of the plan and the first evidence for claim 2. The class is `graphCurves` from chunk 01: smooth curves that are graphs over a line, with no limit on how much curve a region holds or on how sharply it bends. The theorems are in `lean/ManifoldHypothesis/Unbounded.lean` unless another file is named. The four main statements are predictions A1 to A4 of `records/predictions.md`, written down before any proof was tried. Three statements were not predicted: the theorem for bounded data, that a graph curve is infinitely long, and the failure at distance zero.*
+*Covers claims 1 (a) and 1 (b) of the plan and the first evidence for claim 2. The class is `graphCurves` from chunk 01: smooth curves that are graphs over a line, with no limit on how much curve a region holds or on how sharply it bends. The theorems are in `lean/ManifoldHypothesis/Unbounded.lean` unless another file is named. The four main statements are predictions A1 to A4 of `records/predictions.md`, written down before any proof was tried. The predictions were committed in `8246ada` at 01:18 UTC on 7 December 2026, and the first Lean file in `6b50087` at 01:57. Three statements were not predicted: the theorem for bounded data, that a graph curve is infinitely long, and the failure at distance zero.*
 
 ## A curve through every sample
 
@@ -12,13 +12,13 @@ So the reading *the sample lies on a low-dimensional manifold*, with nothing bou
 
 The proof builds the curve in three steps.
 
-1. Pick a linear function ℓ on ℝ^D that takes a different value at each sample point. One exists because the differences between distinct sample points are finitely many nonzero vectors, and some linear function vanishes on none of them (`exists_dual_forall_ne_zero`). In the plane, this is choosing a direction along which no two sample points are level.
+1. Pick a linear function ℓ on ℝ^D that takes a different value at each sample point. One exists because the differences between distinct sample points are finitely many nonzero vectors, and some linear function vanishes on none of them (`exists_dual_forall_ne_zero`). In the plane, this is choosing a direction along which no two sample points are level. The Lean proof adds one more nonzero vector to the list, so that ℓ is not the zero function even when the sample is a single point.
 2. Let the curve visit the sample point x at the time t = ℓ(x). The times are all different, so a polynomial curve c passes through each point at its time. This is Lagrange interpolation, and each coordinate of c is a polynomial of degree at most the number of points minus one.
-3. Fix a vector u with ℓ(u) = 1 and set γ(t) = c(t) + (t − ℓ(c(t)))·u. Then ℓ(γ(t)) = t for every t, which makes γ a graph curve. At the time of a sample point the correction is zero, since ℓ(c(ℓ(x))) = ℓ(x), so γ still passes through every sample point.
+3. Fix a vector u with ℓ(u) = 1 and set γ(t) = c(t) + (t − ℓ(c(t)))·u. Then ℓ(γ(t)) = t for every t. Each coordinate of γ is still a polynomial in t, so γ is real-analytic, and the two properties together make it a graph curve. At the time of a sample point the correction is zero, since ℓ(c(ℓ(x))) = ℓ(x), so γ still passes through every sample point.
 
 A small case shows the steps. Take the three points (0, 0), (1, 1) and (2, 0) in the plane, and let ℓ read the first coordinate. The times are 0, 1 and 2. The interpolating curve is c(t) = (t, 2t − t²), a parabola, and it already satisfies ℓ(c(t)) = t, so no correction is needed. Now add the point (1, 3). It has the same first coordinate as (1, 1), so this ℓ no longer separates the points, and step 1 has to tilt the direction. With four points the curve has degree up to three, and it bends more to fit. A thousand points make a curve of degree up to 999.
 
-The fact itself is in print. [RDC25] writes: "Classical Lagrange interpolation asserts that any finite sample of points can be fit exactly by a manifold. The resulting manifold may have extremely high curvature". What the Lean theorem adds is that the fitted set is a manifold in a checked sense, in every dimension D ≥ 1. By chunk 01 a graph curve does not cross itself, is a closed set with no loose end, and is a one-dimensional submanifold as [FMN16] defines one (`IsGraphCurve.isSubmanifold`).
+The fact itself is in print. [RDC25] writes: "Classical Lagrange interpolation asserts that any finite sample of points can be fit exactly by a manifold. The resulting manifold may have extremely high curvature". What the Lean theorem adds is that the fitted set is a manifold in a checked sense, in every dimension D ≥ 1. By chunk 01 a graph curve does not cross itself, is a closed set with no loose end, and is a one-dimensional submanifold as [FMN16] defines one (`IsGraphCurve.isSubmanifold` in `Defs.lean`).
 
 A sample that is on a set is within any distance of it. So the reading *near a manifold* is also true of every sample when nothing is bounded.
 
@@ -32,7 +32,7 @@ So if the class allows flats of dimension up to n, a sample of n + 1 points lies
 
 ## A curve near every distribution
 
-A sample is finite, and a curve can thread it. A distribution can spread its mass over all of ℝ^D, and no curve passes through every point of the space. Being near asks for less: all but δ of the mass within ε.
+A sample is finite, and a curve can thread it. A distribution can spread its mass over all of ℝ^D, and when D ≥ 2 no graph curve passes through every point of the space. Being near asks for less: all but δ of the mass within ε.
 
 **Theorem** (`hypothesis_graphCurves`). Let μ be any probability distribution on ℝ^D, D ≥ 1. For every ε > 0 and every δ > 0, the hypothesis for the class `graphCurves` holds for μ at (ε, δ). That is, some graph curve has all but δ of the mass of μ within ε of it.
 
@@ -73,3 +73,9 @@ This is the first place where a bound gives the hypothesis content. With no limi
 ## What these theorems do not say
 
 They are about curves, which have dimension one and are not compact. For a version of the hypothesis that asks for a compact manifold, or for a manifold of a prescribed dimension of two or more, with nothing else bounded, we prove nothing. They also do not cover the reading *on* for a distribution, where the answer is different. That is chunk 03.
+
+## Changes after this chunk passed review
+
+The review (`reviews/02-unbounded-round1.md`) passed this chunk with a score of 93 and asked for three qualifications. The chunk as it stood for that review is in commit `405003e`. All three are applied above: the sentence about a curve through every point of the space now says *graph curve* and D ≥ 2, the header names the two commits that date the predictions, and `IsGraphCurve.isSubmanifold` is placed in `Defs.lean`. The proof of the first theorem also gained two clauses the review asked for, on why ℓ is not zero and why the curve is real-analytic.
+
+The review suggested giving the length of the stretch of curve for the Gaussian in a thousand dimensions as a number. We did not, because the step from a length to a number of balls is not in Lean.
