@@ -24,6 +24,8 @@ of its points are within `2 * r` of each other (`collisionReject`).
    `1 - n ^ 2 / K`, a pick from `K` points that are more than `2 * r` from one another.
 5. `collision_test_of_sample_size`: so once `n * (n - 1) ≥ 2 * N * log (1 / α)`, the test meets
    both conditions of `sq_ge_of_covered`, for every `β > 0`.
+6. `measurableSet_collisionReject_of_finiteDimensional`: in a space of finite dimension the set
+   of samples on which the test rejects is measurable, as `sq_ge_of_covered` asks.
 
 The two conditions ask less than the job of `Testing.lean`, in which a test must reject every
 distribution that fails by a margin. This file says nothing about that job.
@@ -513,6 +515,12 @@ theorem exists_iid_collisionReject_ge [Nontrivial E] {r β : ℝ} (hr : 0 ≤ r)
     have := (div_lt_iff₀ hβ).1 hKβ
     linarith
   linarith
+
+/-- In a space of finite dimension the set of samples on which the test rejects is measurable.
+So the test is one of those that `sq_ge_of_covered` is about. -/
+theorem measurableSet_collisionReject_of_finiteDimensional [FiniteDimensional ℝ E] (r : ℝ)
+    (n : ℕ) : MeasurableSet (collisionReject r n : Set (Fin n → E)) :=
+  measurableSet_collisionReject r n
 
 /-- **About `√N` samples are enough for the two conditions of `sq_ge_of_covered`.** Take the
 test that rejects a sample when no two of its points are within `2 * r` of each other. Let

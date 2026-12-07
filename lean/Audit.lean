@@ -232,6 +232,7 @@ open ManifoldHypothesis
 #print axioms sum_powersetCard_prod_le
 #print axioms descFactorial_div_pow_le_exp
 #print axioms measurableSet_collisionReject
+#print axioms measurableSet_collisionReject_of_finiteDimensional
 #print axioms iid_collisionReject_le
 #print axioms collision_reject_le
 #print axioms iid_uniform_injective_ge
