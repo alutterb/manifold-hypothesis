@@ -1,7 +1,13 @@
-"""Check that each double-quoted passage of a text appears word for word in a saved source text.
+"""Check that each double-quoted passage of a text appears in a saved source text.
 
-Usage: python3 -I check_quotes.py <file.md> <sources-dir> [shortest quote to check, default 25]
+Usage: python3 -I check_quotes.py <file.md> <sources-dir> [shortest quote, default 25] [--by-entry]
 
+The saved texts are the *.txt files under <sources-dir>, one folder per source key. Without
+--by-entry a passage counts as found if it appears in any of them, so the check does not show
+which source it comes from. With --by-entry, a passage under a heading "### [Key]" is looked for
+only in the folder <sources-dir>/Key. That is the check for the source ledger.
+
+A passage shorter than the stated number of characters is counted and not checked.
 Quotation marks are paired line by line, so a short quoted word does not shift the pairing.
 A line with an odd number of quotation marks is reported.
 Whitespace, curly quotes, accented letters, markdown emphasis marks and PDF line-break hyphens are
@@ -28,19 +34,33 @@ def norm(text):
     return text
 
 
-shortest = int(sys.argv[3]) if len(sys.argv) > 3 else 25
-corpus = ""
-for path in sorted(pathlib.Path(sys.argv[2]).rglob("*.txt")):
-    corpus += " " + norm(path.read_text(errors="replace"))
-corpus_nohyphen = corpus.replace("- ", "")
-# Some PDFs come out letter-spaced, so the last resort ignores all spaces and hyphens.
-corpus_bare = re.sub(r"[\s-]", "", corpus)
+by_entry = "--by-entry" in sys.argv
+args = [a for a in sys.argv[1:] if a != "--by-entry"]
+shortest = int(args[2]) if len(args) > 2 else 25
+root = pathlib.Path(args[1])
+
+
+def load(folder):
+    """The saved texts under a folder, in the three forms a passage is compared with."""
+    corpus = ""
+    for path in sorted(folder.rglob("*.txt")):
+        corpus += " " + norm(path.read_text(errors="replace"))
+    # Some PDFs come out letter-spaced, so the last resort ignores all spaces and hyphens.
+    return corpus, corpus.replace("- ", ""), re.sub(r"[\s-]", "", corpus)
+
+
+everything = load(root)
+texts, entry = everything, None
 
 missing = 0
 checked = 0
 skipped = 0
-text = pathlib.Path(sys.argv[1]).read_text().replace("“", '"').replace("”", '"')
+text = pathlib.Path(args[0]).read_text().replace("“", '"').replace("”", '"')
 for number, line in enumerate(text.split("\n"), 1):
+    if by_entry and line.startswith("#"):
+        heading = re.match(r"### \[([A-Za-z0-9]+)\]", line)
+        entry = heading.group(1) if heading else None
+        texts = load(root / entry) if entry else everything
     line = re.sub(r"`[^`]*`", "", line)  # code is not a quotation
     pieces = line.split('"')
     if len(pieces) % 2 == 0:
@@ -54,8 +74,10 @@ for number, line in enumerate(text.split("\n"), 1):
                 skipped += 1
                 continue
             checked += 1
+            corpus, corpus_nohyphen, corpus_bare = texts
             if (part not in corpus and part.replace("- ", "") not in corpus_nohyphen
                     and re.sub(r"[\s-]", "", part) not in corpus_bare):
                 missing += 1
-                print(f"NOT FOUND (line {number}):", part[:160])
+                where = f" in the saved text of [{entry}]" if entry else ""
+                print(f"NOT FOUND{where} (line {number}):", part[:160])
 print(f"checked {checked} passages, {missing} not found, {skipped} too short to check")
