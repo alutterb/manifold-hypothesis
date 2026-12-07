@@ -10,7 +10,7 @@ The manifold hypothesis says that real data lie on or near a low-dimensional man
 
 A researcher model writes a plan and then one chunk at a time. A separate reviewer model reads each chunk, gives feedback and a score from 0 to 100. A chunk passes at 90 or higher and is revised otherwise. When every chunk has passed, the paper is assembled from the chunks and reviewed as a whole. The researcher is Claude Fable 5.2 at maximum effort. The reviewer is Claude Opus 5.5 at max effort. Each round it runs as a new read-only session that can read the repository and run the Lean build, and that knows nothing of earlier rounds beyond the files it is handed (`loop/review.sh`, `loop/reviewer-prompt.md`).
 
-The loop is in progress. `milestones.json` on the `loop-progress` branch lists the steps that have passed.
+The loop is in progress. `milestones.json` on the `loop-progress` branch lists the steps that have passed. Its dates, and the times in the commit lists under `reviews/`, are in UTC.
 
 No person has checked the claims. The commits and the review files are the dated record.
 

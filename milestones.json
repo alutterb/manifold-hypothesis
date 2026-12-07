@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-12-07",
+    "title": "Plan accepted",
+    "summary": "The manifold hypothesis says that real data lie on or near a low-dimensional curved surface. The plan is to show that with nothing bounded about the surface this is true of every finite sample, so it says nothing, and that with a bound a test can tell data that fit it from data that miss it by a margin, with every proof checked by computer.",
+    "chunk": "chunks/00-plan.md",
+    "review": "reviews/00-plan-round2.md",
+    "rounds": 2
+  }
+]

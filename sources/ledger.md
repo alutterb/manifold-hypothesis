@@ -58,7 +58,7 @@ Hariharan Narayanan, Sanjoy Mitter. *Sample complexity of testing the manifold h
 
 > "For constant error, we prove a matching minimax lower bound on the sample complexity that shows that this dependence on intrinsic dimension, volume ... and curvature is unavoidable."
 
-Used for: the published lower bound in which the cost grows with the size of the class. Our own lower bound does not have that dependence. Only the abstract is relied on.
+Used for: the published lower bound in which the cost grows with the size of the class. Our own lower bounds have that dependence only through the square root of the number of balls, and only for the class of sets covered by balls. Only the abstract is relied on.
 
 ### [TACI26]
 Alessandro Tamai. *Testing Algebraic Complete Intersections.* arXiv:2610.12288v1, 8 October 2026. https://arxiv.org/abs/2610.12288
