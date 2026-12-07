@@ -6,5 +6,13 @@
     "chunk": "chunks/00-plan.md",
     "review": "reviews/00-plan-round2.md",
     "rounds": 2
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Terms defined",
+    "summary": "The hypothesis leaves three things open: whether it is about the points in hand or the source they were drawn from, what counts as near, and which surfaces are allowed. This step fixes each of them in two ways and writes all the definitions in a form a computer checks, so that every later result has an exact meaning.",
+    "chunk": "chunks/01-terms.md",
+    "review": "reviews/01-terms-round1.md",
+    "rounds": 1
   }
 ]

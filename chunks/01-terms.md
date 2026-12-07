@@ -21,7 +21,7 @@ None of these can be proved or refuted as it stands, because none yet says of a 
 
 Data are points of ℝ^D. In Lean the space is a finite-dimensional real normed space `E`, and a theorem that needs more says so. The question is of interest for D ≥ 2. On a line, a curve can be the whole space, and then lying on it says nothing.
 
-The data can be the n points we hold. They can also be the probability distribution those points were drawn from, and a claim about data not yet collected has to be about that. We treat both. A *sample* is a finite set of points, or a list of n points when repeats matter. A *distribution* μ is a probability measure on ℝ^D, the law of one data point. A sample of size n from μ is n independent draws, and its law is the product measure `iid μ n`.
+The data can be the n points we hold. They can also be the probability distribution those points were drawn from, and a claim about data not yet collected has to be about that. We treat both. A *sample* is a finite set of points, or a list of n points when repeats matter. A *distribution* μ is a probability measure on ℝ^D, the law of one data point. A sample of size n from μ is n independent draws, and its law is the product measure `iid μ n`, defined in `Testing.lean`.
 
 ## On and near
 
@@ -45,7 +45,7 @@ We use the third fact in both directions. If every distribution satisfies the hy
 
 ## The class with nothing bounded
 
-We will show that the hypothesis says nothing when nothing is bounded, and for that we have to pick a class. A large class makes the hypothesis easy to satisfy, so a result about a large class would be cheap. We take a small one, the curves of the simplest kind.
+We will show that the hypothesis says nothing a sample can check when nothing is bounded, and for that we have to pick a class. A large class makes the hypothesis easy to satisfy, so a result that it holds would be cheap for a large class. We take a small one, the curves of the simplest kind. A result that the hypothesis fails goes the other way and is strongest for a large class. Chunk 03 proves those for every submanifold of lower dimension.
 
 A *graph curve* is a map γ from the real line into ℝ^D with two properties (`IsGraphCurve`). It is real-analytic, which means it has derivatives of every order and equals its Taylor series near each point. And some linear function ℓ on ℝ^D reads the parameter back off the curve, so that ℓ(γ(t)) = t for every t. Think of ℓ as one coordinate of the space. The curve is then the graph of a function of that coordinate, the way y = f(x) is a graph over the x-axis. The class `graphCurves` is the set of images of graph curves.
 
@@ -58,19 +58,19 @@ The function ℓ gives the curve the properties one asks of a manifold.
 
 The last property makes a graph curve a submanifold in the sense of the paper we build on. [FMN16] calls a closed subset M of the space a submanifold of dimension d when each of its points has a chart φ, defined on an open set U around the point, such that φ has continuous derivatives up to a given order and "φ(M ∩ U) is the intersection of a d-dimensional affine subspace with φ(U)". An affine subspace is a flat: a point, a line, a plane and so on, which need not pass through the origin. We write this definition in Lean as `IsSubmanifold k d M`, where k is the number of derivatives. We read the word chart in the usual way, as a map that has an inverse on φ(U) with the same number of derivatives. The quoted sentence leaves that to the word. A graph curve is a submanifold of dimension 1 with derivatives of every order, and one chart defined on the whole space serves every point (`IsGraphCurve.isSubmanifold`). [FMN16] works with two continuous derivatives.
 
-Every graph curve is infinitely long. What the class does not limit is how much of the curve lies in a bounded region and how sharply it bends. That is what we mean by *nothing bounded*.
+Every graph curve is infinitely long (`IsGraphCurve.eVariationOn_eq_top` in `Unbounded.lean`). The reason is that ℓ reads the parameter off the curve and stretches no distance by more than a fixed factor, so two points of the curve are at least as far apart as their parameters, up to that factor (`IsGraphCurve.exists_mul_abs_le_dist`). What the class does not limit is how much of the curve lies in a bounded region and how sharply it bends. That is what we mean by *nothing bounded*.
 
-The choice has two limits, and both narrow what we prove. A graph curve has dimension one. It is also not compact, since it runs off to infinity in both directions. A version of the hypothesis that asks for a compact manifold, or for a manifold of a prescribed dimension of two or more, with nothing else bounded, is not reached by our theorems. The four statements at the top ask only for low dimension, and one is the lowest dimension a manifold can have without being a set of isolated points. By `Hypothesis.mono`, whatever holds for every distribution with the class `graphCurves` holds with any class that contains it, such as all one-dimensional submanifolds, or all finite unions of manifolds of dimension at most d.
+The choice has two limits, and both narrow what we prove. A graph curve has dimension one. It is also not compact, since it runs off to infinity in both directions (`IsGraphCurve.not_isCompact_range`). A version of the hypothesis that asks for a compact manifold, or for a manifold of a prescribed dimension of two or more, with nothing else bounded, is not reached by our theorems. The four statements at the top ask only for low dimension, and one is the lowest dimension a manifold can have without being a set of isolated points. By `Hypothesis.mono`, if the hypothesis holds for every distribution with the class `graphCurves`, it holds for every distribution with any class that contains it, such as all one-dimensional submanifolds, or all finite unions of manifolds of dimension at most d.
 
 ## The bounded class
 
 A set M is *covered by N balls of radius r* when there are N closed balls of radius r whose union contains M (`CoveredBy M N r`). The class `coveredSets N r` holds every such set. The two numbers bound how much room a member takes up at the scale r.
 
-Sets covered by balls are not manifolds. We use them for two reasons. The first is what Lean has to offer. A bound on a manifold's size and bending is stated through its volume and a quantity called the reach, defined below. Mathlib has neither for a submanifold of ℝ^D, and we did not build them, so no theorem here is about a class of manifolds with such bounds. The second reason is that a cover by balls is what the arguments about samples use in the end.
+Sets covered by balls are not manifolds. We use them for two reasons. The first is what Lean has to offer. A bound on a manifold's size and bending is stated through its volume and a quantity called the reach, defined below. Mathlib has no reach. For volume it has the Hausdorff measure of dimension d, which we did not connect to the classes of [FMN16]. So no theorem here is about a class of manifolds with such bounds. The second reason is that a cover by balls is what the arguments about samples use in the end.
 
 The link to manifolds is a published result, which we cite and do not re-prove. It concerns ℝ^D with the usual Euclidean distance. [FMN16] studies the class G(d, V, τ) of submanifolds of the unit ball that are without boundary and have "dimension d, volume less or equal to V, reach greater or equal to τ". The *reach* is the quantity that bounds the bending. That paper defines it as "the supremum of all r such that any point at a distance less than r has a unique nearest point on the manifold". A sharp bend makes the reach small, and so does a narrow neck where two parts of the manifold come close. In the words of [AKCMRW19], the reach "is affected by two factors: the curvature of the manifold and the width of the narrowest bottleneck-like structure of M".
 
-The proof of Corollary 6 of [FMN16] shows that for r ≤ τ every manifold in G(d, V, τ) contains at most C·V·(1/τ^d + 1/r^d) points such that each point of the manifold is at distance less than r from one of them. The distance is that of the surrounding space, and C depends only on d. Balls of radius r centred at those points cover the manifold. More balls still cover (`CoveredBy.mono_right`). So every manifold in G(d, V, τ) is in `coveredSets N r` for any whole number N ≥ C·V·(1/τ^d + 1/r^d).
+The proof of Corollary 6 of [FMN16] shows that for r ≤ τ every manifold in G(d, V, τ) contains a set of at most C·V·(1/τ^d + 1/r^d) points such that each point of the manifold is at distance less than r from one of them. The distance is that of the surrounding space, and C depends only on d. The corollary itself is stated for every radius, which it writes as √(τr), with the same count. Balls of radius r centred at those points cover the manifold. More balls still cover (`CoveredBy.mono_right`). So every manifold in G(d, V, τ) is in `coveredSets N r` for any whole number N ≥ C·V·(1/τ^d + 1/r^d).
 
 The constant C has no stated value. [RDC25] remarks that [FMN16] "did not present the values of constants that are critical for practical implementation". So for a class of manifolds, N is known only up to C. For the class `coveredSets N r` itself, N is whatever number is chosen, and every bound in this write-up is explicit in it. Chunk 04 says which results pass from the covered class to the manifold class and which do not.
 
@@ -86,9 +86,9 @@ The fact about nearby points turns the hypothesis for this class into a statemen
 
 ## Tests and margins
 
-A *test* is a rule that looks at a sample of size n and answers yes or no. In Lean it is the set A of samples on which it answers yes, so `iid μ n A` is the probability that the test accepts when the data come from μ. A rule that also uses random numbers of its own is not a test in this sense, and our theorems are not stated for one.
+A *test* is a rule that looks at a sample of size n and answers yes or no. In Lean it is the set A of samples on which it answers yes, so `iid μ n A` is the probability that the test accepts when the data come from μ. A rule that also uses random numbers of its own is not a test in this sense, and our theorems are not stated for one. A few theorems need the set A to be measurable, and each says so where it is stated. For any other set, `iid μ n A` is the outer measure.
 
-A test can be wrong in two ways. It can reject a distribution that satisfies the hypothesis, or accept one that does not. Chunk 06 proves that no test can avoid the second error for distributions that miss the hypothesis by arbitrarily little. So the second error is only asked to be small for distributions that fail by a margin. We say μ *fails by a margin η at distance ε* when every set covered by N balls of radius r leaves at least η of the mass of μ farther than ε away (`FarFromAll μ N r ε η` in `Bounded.lean`).
+A test can be wrong in two ways. It can reject a distribution that satisfies the hypothesis, or accept one that does not. A test that rejects every sample never makes the second error, so the two have to be weighed together. Chunk 06 proves that no test keeps both errors small for distributions that miss the hypothesis by arbitrarily little: if the two error probabilities add up to less than one, the number of samples needed grows without limit as the margin goes to zero. So the second error is only asked to be small for distributions that fail by a margin. We say μ *fails by a margin η at distance ε* when every set covered by N balls of radius r leaves at least η of the mass of μ farther than ε away (`FarFromAll μ N r ε η` in `Bounded.lean`).
 
 Failing by a margin and failing the hypothesis differ only at the boundary. If the hypothesis for `coveredSets N r` fails at (ε, η), then μ fails by the margin η at distance ε (`farFromAll_of_not_hypothesis`). If μ fails by a margin η > 0 at distance ε, the hypothesis fails at (ε, η′) for every η′ < η (`FarFromAll.not_hypothesis`).
 
@@ -99,3 +99,15 @@ Failing by a margin and failing the hypothesis differ only at the boundary. If t
 ## What is not in Lean
 
 The definition of the reach and Corollary 6 of [FMN16] are stated in words in this chunk and are not checked by Lean. No Lean theorem here mentions the reach. The corollary is the cited result that carries our theorems over to a class of manifolds, and it is used only where the text says so.
+
+## Changes after this chunk passed review
+
+The review (`reviews/01-terms-round1.md`) passed this chunk with a score of 91 and asked for six qualifications. The chunk as it stood for that review is in commit `55fbe26`. All six are applied above, with the review's two smaller points.
+
+- The sentence on the two errors of a test now carries its condition, that both errors are kept small.
+- `Hypothesis.mono` is said to carry upward only the statement that the hypothesis holds.
+- With nothing bounded the hypothesis is said to say nothing *a sample can check*.
+- That a graph curve is infinitely long and not compact are now Lean theorems (`IsGraphCurve.eVariationOn_eq_top`, `IsGraphCurve.not_isCompact_range`), proved for this revision.
+- Mathlib is said to lack the reach, and to have a measure for volume that we did not use.
+- `iid` is placed in `Testing.lean`.
+- The net of Corollary 6 is described as a set of points, and the measurability condition on a test is stated.
