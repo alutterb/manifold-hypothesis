@@ -211,3 +211,11 @@ open ManifoldHypothesis
 #print axioms not_farFromAll_of_onSet
 #print axioms no_confirmation_ball_example
 #print axioms no_confirmation_stray_sq_ball_example
+#print axioms mix_le_mix
+#print axioms sample_size_ge_of_mix
+#print axioms empirical_apply_eq_zero
+#print axioms empirical_apply_le_inv
+#print axioms mix_empirical_closedBall_le
+#print axioms no_confirmation_stray_separated
+#print axioms no_confirmation_stray_wide_ball
+#print axioms no_confirmation_stray_wide_ball_example

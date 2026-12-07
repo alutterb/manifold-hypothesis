@@ -38,6 +38,9 @@ that Lean checks the arithmetic as well.
 10. `no_confirmation_ball_example` and `no_confirmation_stray_sq_ball_example`: the floors of
     items 3 and 8 hold for a test that is promised only data in the unit ball, in 16 or more
     dimensions, for the class covered by a hundred balls of radius `r` with `r + ε ≤ 1 / 2`.
+11. `no_confirmation_stray_wide_ball_example`: for the class covered by a hundred balls of radius
+    `r` with `r + ε₁ ≤ 1 / 200`, and data in the unit ball of a space of any dimension, the job
+    of item 8 needs at least 6,015 samples.
 -/
 
 @[expose] public section
@@ -411,6 +414,38 @@ theorem no_confirmation_stray_sq_ball_example (vol : Measure E) [vol.IsAddHaarMe
     (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) subset_rfl hne hr hε₁ one_pos hNR (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) A hacc
     fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar))
+
+omit [FiniteDimensional ℝ E] in
+/-- **In numbers.** Take the unit ball of a space of dimension at least one, a hundred balls, and
+`r + ε₁ ≤ 1 / 200`. Suppose a test on `n`-samples accepts with probability at least 19/20 every
+distribution on the unit ball that satisfies the hypothesis with a twentieth of the mass allowed
+to stray, and accepts with probability at most 1/20 every distribution on the unit ball that
+leaves at least 11/200 of its mass farther than `ε₁` from every set of the class. Then
+`n ≥ 6015`. -/
+theorem no_confirmation_stray_wide_ball_example {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r)
+    (hε₁ : 0 ≤ ε₁) (hrε : r + ε₁ ≤ 1 / 200) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → OnSet μ (closedBall 0 1) →
+      Hypothesis (coveredSets 100 r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → OnSet ν (closedBall 0 1) →
+      FarFromAll ν 100 r ε₁ (11 / 200) → (iid ν n).real A ≤ 1 / 20) :
+    6015 ≤ n := by
+  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
+  have hR : (2 * ((100 : ℕ) : ℝ) - 1) * (r + ε₁) < 1 := by
+    push_cast
+    nlinarith
+  have h := (no_confirmation_stray_wide_ball (N := 100) (by norm_num) (δ := 1 / 20)
+    (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) hr hε₁ hR (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) A hacc
+    fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar)).2
+  have h1 : ((1 : ℝ) - 1 / 20) ^ 2 / (1 / 20) = 361 / 20 := by norm_num
+  have h2 : ((1 : ℝ) / 20 + 1 / 200) * (1 - 1 / 20 - 1 / 200) / (1 / 200) ^ 2 = 2079 := by
+    norm_num
+  rw [h1, h2] at h
+  have hl2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog := log_361_div_20_gt
+  have hreal : (6014 : ℝ) < n := by linarith
+  have hnat : 6014 < n := by exact_mod_cast hreal
+  omega
 
 end Tests
 
