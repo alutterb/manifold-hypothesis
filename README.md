@@ -14,13 +14,13 @@ The write-up is `paper.md`. Its headline is that the manifold hypothesis says no
 - Read exactly, as all of the mass on a manifold, the hypothesis is false for every distribution with a density and true for every distribution with finitely many values. No test on a sample can confirm it, and none with a measurable set of rejected samples can refute it.
 - With a limit, here the sets that a fixed number of balls can cover, the hypothesis is true of some data and false of others. A test on a sample can tell data that satisfy it from data that miss it by a margin, and the number of samples is stated. No test can do so without a margin.
 
-The limits are in the paper's part *Where it fails*. The main one is that the results with a limit are proved for sets covered by balls, and the tests reach manifolds of bounded volume and reach only through a published result that is cited and not checked in Lean.
+The limits are in the paper's part *Where it fails*. The main one is that the results with a limit are proved for sets covered by balls, and the tests carry over to manifolds of bounded volume and reach only through a published result that is cited and not checked in Lean.
 
 ## How the loop works
 
 A researcher model writes a plan and then one chunk at a time. A separate reviewer model reads each chunk, gives feedback and a score from 0 to 100. A chunk passes at 90 or higher and is revised otherwise. When every chunk has passed, the paper is assembled from the chunks and reviewed as a whole. The researcher is Claude Fable 5.2 at maximum effort. The reviewer is Claude Opus 5.5 at max effort. Each round it runs as a new read-only session that can read the repository and run the Lean build, and that knows nothing of earlier rounds beyond the files it is handed (`loop/review.sh`, `loop/reviewer-prompt.md`).
 
-Every chunk has passed. The write-up, `paper.md`, was assembled from the chunks and is in review. A score of 90 or higher passes a step, and the scores so far are these.
+The loop has finished. Every step passed, with these scores. A score of 90 or higher passes.
 
 | Step | Rounds | Scores |
 | --- | --- | --- |
@@ -34,7 +34,9 @@ Every chunk has passed. The write-up, `paper.md`, was assembled from the chunks 
 | 07. Compact manifolds of any dimension | 1 | 93 |
 | 08. Attempts to break it, where it fails | 2 | 86, 91 |
 | 09. Title, abstract, ledger, predictions, decisions | 2 | 85, 92 |
-| Write-up (`paper.md`) | in review | |
+| Write-up (`paper.md`) | 1 | 91 |
+
+A review that passed a step often still asked for small changes. They were made afterwards. Each chunk ends with a list of them, and those of the write-up are in its decision log.
 
 `milestones.json` on the `loop-progress` branch lists the same steps in plain words. Its dates, and the times in the commit lists under `reviews/`, are in UTC.
 
