@@ -52,13 +52,15 @@ Used for: the one published test with a guarantee that we build on. Its definiti
 ### [NM10]
 Hariharan Narayanan, Sanjoy Mitter. *Sample complexity of testing the manifold hypothesis.* Advances in Neural Information Processing Systems 23 (NIPS 2010). https://papers.nips.cc/paper_files/paper/2010/hash/8a1e808b55fde9455cb3d8857ed88389-Abstract.html
 
+> "In this paper, we study statistical aspects of the question of fitting a manifold with a nearly optimal least squared error."
+
 > "Given upper bounds on the dimension, volume, and curvature, we show that Empirical Risk Minimization can produce a nearly optimal manifold using a number of random samples that is independent of the ambient dimension of the space in which data lie."
 
 > "We obtain an upper bound on the required number of samples that depends polynomially on the curvature, exponentially on the intrinsic dimension, and linearly on the intrinsic volume."
 
 > "For constant error, we prove a matching minimax lower bound on the sample complexity that shows that this dependence on intrinsic dimension, volume ... and curvature is unavoidable."
 
-Used for: the published lower bound in which the cost grows with the size of the class. Our own lower bounds have that dependence only through the square root of the number of balls, and only for the class of sets covered by balls. Only the abstract is relied on.
+Used for: the published lower bound in which the cost grows with the size of the class. It is stated for constant error, and the problem is fitting a manifold with small squared error, where ours is testing. Our own lower bounds have that dependence only through the square root of the number of balls, and only for the class of sets covered by balls. Only the abstract is relied on.
 
 ### [TACI26]
 Alessandro Tamai. *Testing Algebraic Complete Intersections.* arXiv:2610.12288v1, 8 October 2026. https://arxiv.org/abs/2610.12288

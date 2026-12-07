@@ -46,5 +46,13 @@
     "chunk": "chunks/05-testing.md",
     "review": "reviews/05-testing-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "No test can do without a margin",
+    "summary": "No test on a sample can confirm the limited hypothesis exactly, because telling data that satisfy it from data that barely miss it takes more samples the closer the two are, without limit. When some data may stray, we prove a minimum that grows with the square of that closeness, and our own tests still use far more samples than it requires.",
+    "chunk": "chunks/06-limits.md",
+    "review": "reviews/06-limits-round1.md",
+    "rounds": 1
   }
 ]
