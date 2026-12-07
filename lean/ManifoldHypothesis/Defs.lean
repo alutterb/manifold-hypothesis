@@ -202,6 +202,51 @@ theorem IsGraphCurve.deriv_ne_zero {γ : ℝ → E} (h : IsGraphCurve γ) (t : �
   rw [h0, map_zero] at h3
   exact zero_ne_one h3
 
+open scoped ContDiff in
+/-- **Such a curve is a straight line in other coordinates.** There are a nonzero vector `u` and a
+real-analytic change of coordinates `φ` of the whole space, with real-analytic inverse `ψ`, that
+carries the curve exactly onto the line through `u`: a point `x` is on the curve exactly when
+`φ x` is a multiple of `u`. So the image of the curve is a one-dimensional submanifold in the
+usual sense of a set that a chart straightens, and here one chart serves for the whole space. -/
+theorem IsGraphCurve.exists_straightening {γ : ℝ → E} (h : IsGraphCurve γ) :
+    ∃ (u : E) (φ ψ : E → E), u ≠ 0 ∧ ContDiff ℝ ω φ ∧ ContDiff ℝ ω ψ ∧ (∀ x, ψ (φ x) = x) ∧
+      (∀ y, φ (ψ y) = y) ∧ ∀ x, x ∈ range γ ↔ ∃ t : ℝ, φ x = t • u := by
+  obtain ⟨hγ, ℓ, hℓ⟩ := h
+  set u : E := γ 1 - γ 0 with hu
+  have hℓu : ℓ u = 1 := by rw [hu, map_sub, hℓ, hℓ]; norm_num
+  have hu0 : u ≠ 0 := by
+    intro h0
+    rw [h0, map_zero] at hℓu
+    exact zero_ne_one hℓu
+  have hγℓ : ContDiff ℝ ω fun x : E => γ (ℓ x) := hγ.comp ℓ.contDiff
+  have hℓsmul : ContDiff ℝ ω fun x : E => ℓ x • u := ℓ.contDiff.smul contDiff_const
+  refine ⟨u, fun x => x - γ (ℓ x) + ℓ x • u, fun y => y + γ (ℓ y) - ℓ y • u, hu0,
+    (contDiff_id.sub hγℓ).add hℓsmul, (contDiff_id.add hγℓ).sub hℓsmul, ?_, ?_, ?_⟩
+  · intro x
+    have h1 : ℓ (x - γ (ℓ x) + ℓ x • u) = ℓ x := by
+      simp [map_add, map_sub, map_smul, hℓ, hℓu]
+    simp only [h1]
+    abel
+  · intro y
+    have h1 : ℓ (y + γ (ℓ y) - ℓ y • u) = ℓ y := by
+      simp [map_add, map_sub, map_smul, hℓ, hℓu]
+    simp only [h1]
+    abel
+  · intro x
+    constructor
+    · rintro ⟨t, rfl⟩
+      exact ⟨t, by simp [hℓ]⟩
+    · rintro ⟨t, ht⟩
+      replace ht : x - γ (ℓ x) + ℓ x • u = t • u := ht
+      refine ⟨ℓ x, ?_⟩
+      have h1 : ℓ (x - γ (ℓ x) + ℓ x • u) = ℓ x := by
+        simp [map_add, map_sub, map_smul, hℓ, hℓu]
+      have h2 : ℓ x = t := by
+        rw [← h1, ht, map_smul, hℓu, smul_eq_mul, mul_one]
+      have h3 : x - γ (ℓ x) + ℓ x • u = ℓ x • u := by rw [ht, h2]
+      have h4 : x - γ (ℓ x) = 0 := by simpa using h3
+      exact (sub_eq_zero.1 h4).symm
+
 end Curve
 
 end ManifoldHypothesis

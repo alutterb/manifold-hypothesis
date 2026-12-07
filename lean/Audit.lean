@@ -61,6 +61,7 @@ open ManifoldHypothesis
 #print axioms IsGraphCurve.injective
 #print axioms IsGraphCurve.isClosedEmbedding
 #print axioms IsGraphCurve.deriv_ne_zero
+#print axioms IsGraphCurve.exists_straightening
 
 -- With nothing bounded, the hypothesis holds for everything.
 #print axioms exists_graphCurve_through_finite

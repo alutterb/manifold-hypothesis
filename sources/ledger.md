@@ -17,6 +17,10 @@ Charles Fefferman, Sanjoy Mitter, Hariharan Narayanan. *Testing the manifold hyp
 
 > "Let G(d, V, τ) be the set of submanifolds of the unit ball of H whose volume is at most V and reach (which is the supremum of all r such that any point at a distance less than r has a unique nearest point on the manifold) is at least τ."
 
+> "We say that a closed subset M of H is a d−dimensional C r −submanifold of H if the following is true. For every point p ∈ M there exists a chart (U ⊆ H, φ : U → H), where U is an open subset of H containing p such that φ possesses k continuous derivatives and φ(M ∩ U) is the intersection of a d-dimensional affine subspace with φ(U)."
+
+> "be the family of boundaryless Cr −submanifolds of BH having dimension d, volume less or equal to V, reach greater or equal to τ. We assume that τ < 1 and r = 2."
+
 > "Let L(M, P) denote mean-squared distance of a random point from the probability distribution P to M."
 
 > "The algorithm takes i.i.d random samples from P as input, and determines which of the following two is true (at least one must be):"
@@ -29,6 +33,8 @@ Charles Fefferman, Sanjoy Mitter, Hariharan Narayanan. *Testing the manifold hyp
 
 > "We say that Y is an r−net of X if Y ⊆ X and for every x ∈ X, there is a point y ∈ Y such that d(x, y) < r."
 
+> "Let M ∈ G, and M be equipped with the metric dH of the H. Then, for any r > 0, there is an"
+
 > "It suffices to prove that for any r ≤ τ, there is an r−net of M consisting of no more than"
 
 > "Unlike the earlier bounds for fitting manifolds, the bounds here are linear in the dimension d rather than exponential in it."
@@ -37,7 +43,9 @@ Read from the page (page 6 of the PDF). The two cases are: (1) there exists M in
 
 Read from the page (page 11 of the PDF, proof of Corollary 6). The sentence quoted above ends with the count CV(1/τ^d + 1/r^d), and the proof concludes that the number of net points is at most V/(c′ r^d) for all r in (0, τ].
 
-Used for: the one published test with a guarantee that we build on. Its class is bounded (dimension, volume, reach), its notion of nearness is mean squared distance, its answer is a choice between two cases that do not meet, and its sample count does not involve the ambient dimension. Its Corollary 6 is the bridge from manifolds of bounded volume and reach to sets covered by a known number of balls. We cite that corollary and do not prove it in Lean.
+In the definition of a submanifold, the text conversion separates the letter C from its exponent, and the source itself writes both r and k for the number of derivatives. B_H is the unit ball of the Hilbert space H.
+
+Used for: the one published test with a guarantee that we build on. Its definition of a submanifold is a closed set that a chart straightens near each point. Its class is bounded (dimension, volume, reach), its notion of nearness is mean squared distance, its answer is a choice between two cases that do not meet, and its sample count does not involve the ambient dimension. Its Corollary 6 is the bridge from manifolds of bounded volume and reach to sets covered by a known number of balls. We cite that corollary and do not prove it in Lean.
 
 ### [NM10]
 Hariharan Narayanan, Sanjoy Mitter. *Sample complexity of testing the manifold hypothesis.* Advances in Neural Information Processing Systems 23 (NIPS 2010). https://papers.nips.cc/paper_files/paper/2010/hash/8a1e808b55fde9455cb3d8857ed88389-Abstract.html
