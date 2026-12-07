@@ -15,7 +15,7 @@ cover it (`coverAccept`).
 1. `covering_test_accepts`: if all of the mass is within `ε` of some set covered by `N` balls of
    radius `r`, the test accepts with probability 1.
 2. `covering_test_rejects`: if every such set leaves mass at least `η` farther than `r + 2 * ε`
-   away, the test accepts with probability at most `n ^ N * (1 - η) ^ (n - N)`.
+   away (`FarFromAll`), the test accepts with probability at most `n ^ N * (1 - η) ^ (n - N)`.
 3. `covering_test_rejects_of_sample_size`: that is at most `β` once
    `n - N ≥ (N * log n + log (1 / β)) / η`. The surrounding dimension does not appear.
 
@@ -223,6 +223,17 @@ it. -/
 def coverAccept (N : ℕ) (ρ : ℝ) (n : ℕ) : Set (Fin n → X) :=
   {x | CoveredBy (range x) N ρ}
 
+/-- **With no more samples than balls, the covering test accepts everything.** Put one ball on
+each sample point. -/
+theorem coverAccept_eq_univ_of_le [Nonempty X] {N n : ℕ} (h : n ≤ N) {ρ : ℝ} (hρ : 0 ≤ ρ) :
+    coverAccept (X := X) N ρ n = univ := by
+  classical
+  refine eq_univ_of_forall fun x => ?_
+  have hcard : (Finset.univ.image x).card ≤ N :=
+    (Finset.card_image_le.trans (by simp)).trans h
+  have := coveredBy_of_card_le (Finset.univ.image x) hρ hcard
+  simpa [coverAccept] using this
+
 /-- If `N` balls of radius `ρ` cover a nonempty sample, then `N` balls of radius `2 * ρ` centred
 at sample points cover it. Move each ball's centre to a sample point inside that ball. -/
 theorem exists_sample_centres {N n : ℕ} (hn : 0 < n) {ρ : ℝ} {x : Fin n → X}
@@ -368,19 +379,15 @@ theorem covering_test_accepts {μ : Measure E} [IsProbabilityMeasure μ] {N : �
 variable [SecondCountableTopology E]
 
 /-- **The covering test rejects a distribution that fails the hypothesis at a larger distance.**
-Suppose every set covered by `N` balls of radius `r` leaves mass more than `η` farther than
-`r + 2 * ε` from it. Then the covering test with radius `r + ε` accepts a sample of `n` draws
-with probability at most `n ^ N * (1 - η) ^ (n - N)`. -/
+Suppose every set covered by `N` balls of radius `r` leaves mass at least `η` farther than
+`r + 2 * ε` from it (`FarFromAll`). Then the covering test with radius `r + ε` accepts a sample of
+`n` draws with probability at most `n ^ N * (1 - η) ^ (n - N)`. -/
 theorem covering_test_rejects {μ : Measure E} [IsProbabilityMeasure μ] {N n : ℕ} (hn : 0 < n)
-    {r ε η : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε)
-    (h : ¬ Hypothesis (coveredSets N r) μ (r + 2 * ε) η) :
+    {r ε η : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) (h : FarFromAll μ N r (r + 2 * ε) η) :
     iid μ n (coverAccept N (r + ε) n) ≤ (n : ℝ≥0∞) ^ N * (1 - ENNReal.ofReal η) ^ (n - N) := by
   refine iid_coverAccept_le μ hn tsub_le_self fun c => ?_
   set M : Set E := ⋃ j, closedBall (c j) r with hMdef
-  have hM : M ∈ coveredSets N r := ⟨c, subset_rfl⟩
-  have hfar : ENNReal.ofReal η < μ (cthickening (r + 2 * ε) M)ᶜ := by
-    by_contra hle
-    exact h ⟨M, hM, not_lt.1 hle⟩
+  have hfar : ENNReal.ofReal η ≤ μ (cthickening (r + 2 * ε) M)ᶜ := h M ⟨c, subset_rfl⟩
   have hsub : (⋃ j, closedBall (c j) (2 * (r + ε))) ⊆ cthickening (r + 2 * ε) M := by
     refine iUnion_subset fun j => ?_
     have heq : 2 * (r + ε) = (r + 2 * ε) + r := by ring
@@ -392,7 +399,7 @@ theorem covering_test_rejects {μ : Measure E} [IsProbabilityMeasure μ] {N n : 
     _ = 1 - μ (cthickening (r + 2 * ε) M)ᶜ := by
         rw [prob_compl_eq_one_sub hmeas]
         exact (ENNReal.sub_sub_cancel ENNReal.one_ne_top prob_le_one).symm
-    _ ≤ 1 - ENNReal.ofReal η := tsub_le_tsub_left hfar.le 1
+    _ ≤ 1 - ENNReal.ofReal η := tsub_le_tsub_left hfar 1
 
 /-- **How many samples the covering test needs.** Under the assumption of
 `covering_test_rejects`, the test accepts with probability at most `β` as soon as
@@ -400,8 +407,7 @@ theorem covering_test_rejects {μ : Measure E} [IsProbabilityMeasure μ] {N n : 
 appear. -/
 theorem covering_test_rejects_of_sample_size {μ : Measure E} [IsProbabilityMeasure μ] {N n : ℕ}
     (hn : 0 < n) (hN : N ≤ n) {r ε η β : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) (hη0 : 0 < η)
-    (hη1 : η ≤ 1) (hβ : 0 < β)
-    (h : ¬ Hypothesis (coveredSets N r) μ (r + 2 * ε) η)
+    (hη1 : η ≤ 1) (hβ : 0 < β) (h : FarFromAll μ N r (r + 2 * ε) η)
     (hsize : (N * Real.log n + Real.log (1 / β)) / η ≤ (n : ℝ) - N) :
     (iid μ n).real (coverAccept N (r + ε) n) ≤ β := by
   have h1 := covering_test_rejects hn hr hε h
@@ -507,7 +513,7 @@ same.** Let `μ` be any probability distribution on a space of dimension at leas
 `0 ≤ η ≤ 1`. There is a probability distribution `ν` such that
 
 * every set covered by `N` balls of radius `r` leaves `ν`-mass at least `η / 2` farther than `ε`
-  from it, and
+  from it (`FarFromAll ν N r ε (η / 2)`), and
 * `ν` gives every set at least `1 - η` times the mass `μ` gives it.
 
 `ν` draws from `μ` with probability `1 - η` and, with probability `η`, from the uniform
@@ -515,8 +521,7 @@ distribution on a ball so large that `N` balls of radius `r + ε` hold at most h
 theorem exists_alternative (vol : Measure E) [vol.IsAddHaarMeasure] (μ : Measure E)
     [IsProbabilityMeasure μ] (N : ℕ) {r ε η : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) (hη0 : 0 ≤ η)
     (hη1 : η ≤ 1) :
-    ∃ ν : Measure E, IsProbabilityMeasure ν ∧
-      (∀ M, CoveredBy M N r → ENNReal.ofReal (η / 2) ≤ ν (cthickening ε M)ᶜ) ∧
+    ∃ ν : Measure E, IsProbabilityMeasure ν ∧ FarFromAll ν N r ε (η / 2) ∧
       ∀ s, ENNReal.ofReal (1 - η) * μ s ≤ ν s := by
   have hρ : 0 ≤ r + ε := add_nonneg hr hε
   -- A ball so large that `N` balls of radius `r + ε` hold at most half of its uniform mass.
@@ -557,15 +562,15 @@ distribution, for instance one that satisfies the hypothesis exactly. Suppose a 
 
 * accepts under `μ` with probability at least `1 - α`, and
 * accepts with probability at most `β` under every distribution `ν` for which every set covered
-  by `N` balls of radius `r` leaves mass at least `η / 2` farther than `ε` away.
+  by `N` balls of radius `r` leaves mass at least `η / 2` farther than `ε` away
+  (`FarFromAll ν N r ε (η / 2)`).
 
 Then `n ≥ (1 - η) / η * log ((1 - α) / β)`. -/
 theorem no_confirmation (vol : Measure E) [vol.IsAddHaarMeasure] (μ : Measure E)
     [IsProbabilityMeasure μ] (N : ℕ) {r ε η α β : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) (hη0 : 0 < η)
     (hη1 : η < 1) (hα : α < 1) (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
     (hμA : 1 - α ≤ (iid μ n).real A)
-    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
-      (∀ M, CoveredBy M N r → ENNReal.ofReal (η / 2) ≤ ν (cthickening ε M)ᶜ) →
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε (η / 2) →
       (iid ν n).real A ≤ β) :
     (1 - η) / η * Real.log ((1 - α) / β) ≤ n := by
   obtain ⟨ν, hνprob, hfar, hdom⟩ := exists_alternative vol μ N hr hε hη0.le hη1.le

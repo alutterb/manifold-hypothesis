@@ -122,3 +122,9 @@ open ManifoldHypothesis
 #print axioms reject_le_of_empirical
 #print axioms no_refutation_exact
 #print axioms no_confirmation_exact
+#print axioms farFromAll_of_not_hypothesis
+#print axioms FarFromAll.not_hypothesis
+#print axioms coverAccept_eq_univ_of_le
+#print axioms stdGaussian_sixteen_not_hypothesis
+#print axioms covering_test_example
+#print axioms no_confirmation_example

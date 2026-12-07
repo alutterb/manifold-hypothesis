@@ -212,4 +212,34 @@ theorem measure_cthickening_le_of_density' (vol : Measure E) [vol.IsAddHaarMeasu
 
 end Normed
 
+/-! ### Failing with room to spare -/
+
+section Far
+
+variable {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+
+/-- `μ` fails the bounded hypothesis with room to spare: every set covered by `N` balls of radius
+`r` leaves at least `η` of the mass of `μ` farther than `ε` away. -/
+def FarFromAll (μ : Measure E) (N : ℕ) (r ε η : ℝ) : Prop :=
+  ∀ M, CoveredBy M N r → ENNReal.ofReal η ≤ μ (cthickening ε M)ᶜ
+
+/-- A distribution that fails the hypothesis when stray mass `η` is allowed leaves at least `η`
+of its mass away from every member of the class. -/
+theorem farFromAll_of_not_hypothesis {μ : Measure E} {N : ℕ} {r ε η : ℝ}
+    (h : ¬ Hypothesis (coveredSets N r) μ ε η) : FarFromAll μ N r ε η := by
+  intro M hM
+  by_contra hlt
+  exact h ⟨M, hM, (not_le.1 hlt).le⟩
+
+/-- A distribution that leaves at least `η` of its mass away from every member of the class fails
+the hypothesis for every smaller allowance `η' < η`. -/
+theorem FarFromAll.not_hypothesis {μ : Measure E} {N : ℕ} {r ε η η' : ℝ}
+    (h : FarFromAll μ N r ε η) (hη0 : 0 < η) (hη : η' < η) :
+    ¬ Hypothesis (coveredSets N r) μ ε η' := by
+  rintro ⟨M, hM, hnear⟩
+  have h2 : ENNReal.ofReal η' < ENNReal.ofReal η := (ENNReal.ofReal_lt_ofReal_iff hη0).2 hη
+  exact absurd ((h M hM).trans hnear) (not_le.2 h2)
+
+end Far
+
 end ManifoldHypothesis
