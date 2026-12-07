@@ -196,3 +196,18 @@ open ManifoldHypothesis
 #print axioms no_confirmation_stray_sq
 #print axioms no_confirmation_stray_sq_covered
 #print axioms no_confirmation_stray_sq_example
+
+-- The bounds from the margin, for data confined to a ball.
+#print axioms OnSet.mix
+#print axioms onSet_dirac
+#print axioms no_confirmation_stray_on
+#print axioms no_confirmation_stray_sq_on
+#print axioms onSet_uniformBall
+#print axioms uniformBall_far
+#print axioms no_confirmation_ball
+#print axioms no_confirmation_stray_ball
+#print axioms no_confirmation_stray_sq_ball
+#print axioms hypothesis_coveredSets_of_onSet
+#print axioms not_farFromAll_of_onSet
+#print axioms no_confirmation_ball_example
+#print axioms no_confirmation_stray_sq_ball_example

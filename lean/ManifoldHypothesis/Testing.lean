@@ -457,6 +457,19 @@ theorem le_mix' (η : ℝ) (μ ρ : Measure X) (s : Set X) :
   simp only [mix, add_apply, smul_apply, smul_eq_mul]
   exact le_add_self
 
+/-- A mixture of two distributions that sit on `K` sits on `K`. -/
+theorem OnSet.mix {μ ρ : Measure X} {K : Set X} (hμ : OnSet μ K) (hρ : OnSet ρ K) (η : ℝ) :
+    OnSet (ManifoldHypothesis.mix η μ ρ) K := by
+  unfold OnSet at *
+  simp [ManifoldHypothesis.mix, hμ, hρ]
+
+/-- The point mass at a point of a measurable set `K` sits on `K`. -/
+theorem onSet_dirac {K : Set X} (hK : MeasurableSet K) {x : X} (hx : x ∈ K) :
+    OnSet (Measure.dirac x) K := by
+  unfold OnSet
+  rw [Measure.dirac_apply' _ hK.compl]
+  simp [hx]
+
 end Mixture
 
 section Alternative

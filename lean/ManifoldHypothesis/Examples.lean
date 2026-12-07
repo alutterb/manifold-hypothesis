@@ -4,6 +4,7 @@ public import ManifoldHypothesis.Exact
 public import ManifoldHypothesis.Tolerant
 public import ManifoldHypothesis.ClassSize
 public import ManifoldHypothesis.SecondMoment
+public import ManifoldHypothesis.Confined
 
 /-!
 # Worked numbers
@@ -30,10 +31,13 @@ that Lean checks the arithmetic as well.
 7. `sq_ge_of_covered_example`: with errors of a twentieth, every test of the class covered by a
    hundred balls needs at least 10 samples, and of the class covered by ten thousand balls at
    least 95.
-8. `no_confirmation_stray_sq_example`: a test with a measurable acceptance set needs at least
-   1,632 samples to separate a stray mass of 1/20 from one of 11/200, where item 5 gives 277.
+8. `no_confirmation_stray_sq_example`: every test needs at least 1,632 samples to separate a
+   stray mass of 1/20 from one of 11/200, where item 5 gives 277.
 9. `tolerant_test_example_close`: the tolerant test does that job, for 100 balls, with
    200,000,000 samples of which 10,500,000 may stray.
+10. `no_confirmation_ball_example` and `no_confirmation_stray_sq_ball_example`: the floors of
+    items 3 and 8 hold for a test that is promised only data in the unit ball, in 16 or more
+    dimensions, for the class covered by a hundred balls of radius `r` with `r + ε ≤ 1 / 2`.
 -/
 
 @[expose] public section
@@ -183,6 +187,18 @@ theorem tolerant_test_example_close [SecondCountableTopology E] {μ : Measure E}
 
 variable [FiniteDimensional ℝ E] [Nontrivial E]
 
+/-- The bound of `no_confirmation` with `η = 1 / 10` and both errors `1 / 20` is more than 26. -/
+theorem twenty_seven_le {n : ℕ}
+    (h : ((1 : ℝ) - 1 / 10) / (1 / 10) * Real.log ((1 - 1 / 20) / (1 / 20)) ≤ n) : 27 ≤ n := by
+  have h19 : ((1 : ℝ) - 1 / 20) / (1 / 20) = 19 := by norm_num
+  have h9 : ((1 : ℝ) - 1 / 10) / (1 / 10) = 9 := by norm_num
+  rw [h19, h9] at h
+  have h2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog := log_nineteen_gt
+  have hreal : (26 : ℝ) < n := by linarith
+  have hnat : 26 < n := by exact_mod_cast hreal
+  omega
+
 /-- **Twenty-six samples are not enough, for any number of balls.** Suppose a test on `n`-samples
 accepts some distribution `μ` with probability at least 19/20, and accepts with probability at
 most 1/20 every distribution that leaves at least a twentieth of its mass farther than `ε` from
@@ -194,16 +210,9 @@ theorem no_confirmation_example (vol : Measure E) [vol.IsAddHaarMeasure] (μ : M
       (iid ν n).real A ≤ 1 / 20) :
     27 ≤ n := by
   have e : (1 : ℝ) / 10 / 2 = 1 / 20 := by norm_num
-  have h := no_confirmation vol μ N (η := 1 / 10) (α := 1 / 20) (β := 1 / 20) hr hε (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) A hμA fun ν hν hfar => hrej ν hν (e ▸ hfar)
-  have h19 : ((1 : ℝ) - 1 / 20) / (1 / 20) = 19 := by norm_num
-  have h9 : ((1 : ℝ) - 1 / 10) / (1 / 10) = 9 := by norm_num
-  rw [h19, h9] at h
-  have h2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
-  have hlog := log_nineteen_gt
-  have hreal : (26 : ℝ) < n := by linarith
-  have hnat : 26 < n := by exact_mod_cast hreal
-  omega
+  exact twenty_seven_le (no_confirmation vol μ N (η := 1 / 10) (α := 1 / 20) (β := 1 / 20) hr hε
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) A hμA
+    fun ν hν hfar => hrej ν hν (e ▸ hfar))
 
 /-- `2 ^ 106 < 19 ^ 25`, so `106 * log 2 < 25 * log 19`. -/
 theorem log_nineteen_gt' : 106 * Real.log 2 < 25 * Real.log 19 := by
@@ -267,24 +276,11 @@ theorem log_361_div_20_gt : 96 * Real.log 2 < 23 * Real.log (361 / 20) := by
     Real.log_lt_log (by positivity) (by norm_num)
   rwa [Real.log_pow, Real.log_pow] at h
 
-/-- **The job of `no_confirmation_stray_example` needs 1,632 samples, not 277.** Suppose a test
-on `n`-samples with a measurable acceptance set accepts with probability at least 19/20 every
-distribution that satisfies the hypothesis for `N ≥ 1` balls with a twentieth of the mass allowed
-to stray, and accepts with probability at most 1/20 every distribution that leaves at least
-11/200 of its mass farther than `ε₁` from every set covered by `N` balls of radius `r`. Then
-`n ≥ 1632`. -/
-theorem no_confirmation_stray_sq_example (vol : Measure E) [vol.IsAddHaarMeasure] {N : ℕ}
-    (hN : 0 < N) {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) {n : ℕ} {A : Set (Fin n → E)}
-    (hA : MeasurableSet A)
-    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ →
-      Hypothesis (coveredSets N r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
-    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (11 / 200) →
-      (iid ν n).real A ≤ 1 / 20) :
-    1632 ≤ n := by
-  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
-  have h := no_confirmation_stray_sq_covered vol hN (δ := 1 / 20) (g := 1 / 200) (α := 1 / 20)
-    (β := 1 / 20) hr hε₁ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hA
-    hacc fun ν hν hfar => hrej ν hν (e ▸ hfar)
+/-- The bound of `no_confirmation_stray_sq` with `δ = 1 / 20`, `g = 1 / 200` and both errors
+`1 / 20` is more than 1,631. -/
+theorem sixteen_thirty_two_le {n : ℕ}
+    (h : ((1 : ℝ) / 20 + 2 * (1 / 200)) * (1 - 1 / 20 - 2 * (1 / 200)) / (4 * (1 / 200) ^ 2) *
+      Real.log ((1 - 1 / 20) ^ 2 / (1 / 20)) ≤ n) : 1632 ≤ n := by
   have h1 : ((1 : ℝ) - 1 / 20) ^ 2 / (1 / 20) = 361 / 20 := by norm_num
   have h2 : ((1 : ℝ) / 20 + 2 * (1 / 200)) * (1 - 1 / 20 - 2 * (1 / 200)) / (4 * (1 / 200) ^ 2) =
       564 := by norm_num
@@ -294,6 +290,23 @@ theorem no_confirmation_stray_sq_example (vol : Measure E) [vol.IsAddHaarMeasure
   have hreal : (1631 : ℝ) < n := by linarith
   have hnat : 1631 < n := by exact_mod_cast hreal
   omega
+
+/-- **The job of `no_confirmation_stray_example` needs 1,632 samples, not 277.** Suppose a test
+on `n`-samples accepts with probability at least 19/20 every distribution that satisfies the
+hypothesis for `N ≥ 1` balls with a twentieth of the mass allowed to stray, and accepts with
+probability at most 1/20 every distribution that leaves at least 11/200 of its mass farther than
+`ε₁` from every set covered by `N` balls of radius `r`. Then `n ≥ 1632`. -/
+theorem no_confirmation_stray_sq_example (vol : Measure E) [vol.IsAddHaarMeasure] {N : ℕ}
+    (hN : 0 < N) {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ →
+      Hypothesis (coveredSets N r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (11 / 200) →
+      (iid ν n).real A ≤ 1 / 20) :
+    1632 ≤ n := by
+  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
+  exact sixteen_thirty_two_le (no_confirmation_stray_sq_covered vol hN (δ := 1 / 20)
+    (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) hr hε₁ (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) A hacc fun ν hν hfar => hrej ν hν (e ▸ hfar))
 
 omit [Nontrivial E] in
 /-- **Satisfying the hypothesis for the covered class is not being on a manifold.** The uniform
@@ -338,6 +351,66 @@ theorem sq_ge_of_covered_example {n : ℕ} {r : ℝ} (hr : 0 ≤ r) {R : Set (Fi
     have h3 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     push_cast at h1
     nlinarith
+
+/-- In 16 or more dimensions, a hundred balls of radius at most 1/2 hold at most 1/200 of the
+volume of the unit ball: `100 / 2 ^ 16 ≤ 1 / 200`. -/
+theorem hundred_mul_pow_le {D : ℕ} (hD : 16 ≤ D) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1 / 2) :
+    ((100 : ℕ) : ℝ) * (ρ / 1) ^ D ≤ 1 / 200 := by
+  rw [div_one]
+  have h1 : ρ ^ D ≤ ρ ^ 16 := pow_le_pow_of_le_one hρ0 (by linarith) hD
+  have h2 : ρ ^ 16 ≤ (1 / 2) ^ 16 := pow_le_pow_left₀ hρ0 hρ 16
+  calc ((100 : ℕ) : ℝ) * ρ ^ D ≤ ((100 : ℕ) : ℝ) * (1 / 2) ^ 16 :=
+        mul_le_mul_of_nonneg_left (h1.trans h2) (Nat.cast_nonneg _)
+    _ ≤ 1 / 200 := by norm_num
+
+omit [Nontrivial E] in
+/-- **Twenty-six samples are not enough for data in the unit ball either.** Let the space have 16
+or more dimensions, and take the class of sets covered by a hundred balls of radius `r`, with
+`r + ε ≤ 1 / 2`. Suppose a test on `n`-samples accepts some distribution `μ` on the unit ball
+with probability at least 19/20, and accepts with probability at most 1/20 every distribution on
+the unit ball that leaves at least a twentieth of its mass farther than `ε` from every set of
+the class. Then `n ≥ 27`. -/
+theorem no_confirmation_ball_example (vol : Measure E) [vol.IsAddHaarMeasure]
+    (hD : 16 ≤ Module.finrank ℝ E) {r ε : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) (hrε : r + ε ≤ 1 / 2)
+    (μ : Measure E) [IsProbabilityMeasure μ] (hμK : OnSet μ (closedBall 0 1)) {n : ℕ}
+    (A : Set (Fin n → E)) (hμA : 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → OnSet ν (closedBall 0 1) →
+      FarFromAll ν 100 r ε (1 / 20) → (iid ν n).real A ≤ 1 / 20) :
+    27 ≤ n := by
+  have e : (1 : ℝ) / 10 / 2 = 1 / 20 := by norm_num
+  have hNR : ((100 : ℕ) : ℝ) * ((r + ε) / 1) ^ Module.finrank ℝ E ≤ 1 / 2 :=
+    (hundred_mul_pow_le hD (add_nonneg hr hε) hrε).trans (by norm_num)
+  exact twenty_seven_le (no_confirmation_ball vol 100 (η := 1 / 10) (α := 1 / 20) (β := 1 / 20)
+    subset_rfl hr hε one_pos hNR (by norm_num) (by norm_num) (by norm_num) (by norm_num) μ hμK A
+    hμA fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar))
+
+omit [Nontrivial E] in
+/-- **Nor are 1,631, when a twentieth of the mass may stray.** Let the space have 16 or more
+dimensions, and take the class of sets covered by a hundred balls of radius `r`, with
+`r + ε₁ ≤ 1 / 2`. Suppose a test on `n`-samples accepts with probability at least 19/20 every
+distribution on the unit ball that satisfies the hypothesis with a twentieth of the mass allowed
+to stray, and accepts with probability at most 1/20 every distribution on the unit ball that
+leaves at least 11/200 of its mass farther than `ε₁` from every set of the class. Then
+`n ≥ 1632`. -/
+theorem no_confirmation_stray_sq_ball_example (vol : Measure E) [vol.IsAddHaarMeasure]
+    (hD : 16 ≤ Module.finrank ℝ E) {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁)
+    (hrε : r + ε₁ ≤ 1 / 2) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → OnSet μ (closedBall 0 1) →
+      Hypothesis (coveredSets 100 r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → OnSet ν (closedBall 0 1) →
+      FarFromAll ν 100 r ε₁ (11 / 200) → (iid ν n).real A ≤ 1 / 20) :
+    1632 ≤ n := by
+  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
+  have hNR := hundred_mul_pow_le hD (add_nonneg hr hε₁) hrε
+  have hne : ∃ M ∈ coveredSets (E := E) 100 r, (M ∩ closedBall 0 1).Nonempty := by
+    refine ⟨{0}, ⟨fun _ => 0, fun x hx => mem_iUnion.2 ⟨⟨0, by norm_num⟩, ?_⟩⟩, 0, rfl, ?_⟩
+    · rw [mem_singleton_iff.1 hx]
+      exact mem_closedBall_self hr
+    · exact mem_closedBall_self zero_le_one
+  exact sixteen_thirty_two_le (no_confirmation_stray_sq_ball vol 100 (δ := 1 / 20)
+    (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) subset_rfl hne hr hε₁ one_pos hNR (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) A hacc
+    fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar))
 
 end Tests
 

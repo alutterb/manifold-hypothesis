@@ -589,39 +589,40 @@ theorem exists_spread (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set 
   rw [prob_compl_eq_one_sub hmeas, ENNReal.ofReal_sub _ hg.le, ENNReal.ofReal_one]
   exact tsub_le_tsub_left h1 1
 
-/-- **No test confirms the hypothesis exactly, whatever stray mass is allowed.** Let `𝓜` be a
-class of sets, each covered by `N` balls of radius `r`, with a nonempty member. Suppose a test on
-`n`-samples, with acceptance set `A`,
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E] in
+/-- **The bound of `no_confirmation_stray`, with the data confined to a region.** Let `K` be a
+measurable set, the region the data are promised to lie in. Let `ρ` be a distribution on `K` that
+leaves at least `1 - g` of its mass farther than `ε₁` from every member of the class `𝓜`, and let
+`x₀` be a point of `K` that lies on a member of `𝓜`. Suppose a test on `n`-samples, with
+acceptance set `A`,
 
-* accepts with probability at least `1 - α` every distribution that satisfies the hypothesis for
-  `𝓜` at distance `ε₀` with stray mass `δ`, and
-* accepts with probability at most `β` every distribution that leaves mass at least `δ + g`
-  farther than `ε₁` from every member of `𝓜`.
+* accepts with probability at least `1 - α` every distribution on `K` that satisfies the
+  hypothesis for `𝓜` at distance `ε₀` with stray mass `δ`, and
+* accepts with probability at most `β` every distribution on `K` that leaves mass at least
+  `δ + g` farther than `ε₁` from every member of `𝓜`.
 
-Then `n ≥ (1 - δ - 2 * g) / (2 * g) * log ((1 - α) / β)`. As the extra margin `g` goes to zero the
-bound grows without limit.
+Then `n ≥ (1 - δ - 2 * g) / (2 * g) * log ((1 - α) / β)`.
 
-The proof takes a distribution `μ₀` on the edge of the hypothesis: a point of a member of `𝓜`
-with mass `1 - δ`, and mass `δ` spread over a ball so large that the members of `𝓜` catch almost
-none of it (`exists_spread`). Moving a further `2 * g` of the mass from the point to the large ball gives a
-distribution `ν` that fails by the margin `δ + g`, and a sample tells `ν` from `μ₀` only if it
-contains one of the moved draws (`sample_size_ge`). -/
-theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)} (N : ℕ)
-    {r ε₀ ε₁ δ g α β : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty)
-    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1)
-    (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
-    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis 𝓜 μ ε₀ δ →
+The proof takes a distribution `μ₀` on the edge of the hypothesis: the point `x₀` with mass
+`1 - δ`, and mass `δ` spread as `ρ` is. Moving a further `2 * g` of the mass from the point to
+`ρ` gives a distribution `ν` that fails by the margin `δ + g`, and a sample tells `ν` from `μ₀`
+only if it contains one of the moved draws (`sample_size_ge`). Both sit on `K`. -/
+theorem no_confirmation_stray_on {𝓜 : Set (Set E)} {K : Set E} (hK : MeasurableSet K)
+    {ρ : Measure E} [IsProbabilityMeasure ρ] (hρK : OnSet ρ K) {ε₀ ε₁ δ g α β : ℝ}
+    (hρfar : ∀ M ∈ 𝓜, ENNReal.ofReal (1 - g) ≤ ρ (cthickening ε₁ M)ᶜ)
+    {M₀ : Set E} (hM₀ : M₀ ∈ 𝓜) {x₀ : E} (hx₀ : x₀ ∈ M₀) (hx₀K : x₀ ∈ K)
+    (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1) (hβ : 0 < β) {n : ℕ}
+    (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → OnSet μ K → Hypothesis 𝓜 μ ε₀ δ →
       1 - α ≤ (iid μ n).real A)
-    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → OnSet ν K →
       (∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ) → (iid ν n).real A ≤ β) :
     (1 - δ - 2 * g) / (2 * g) * Real.log ((1 - α) / β) ≤ n := by
   have hδ1 : 0 < 1 - δ := by linarith
-  have hg1 : g ≤ 1 := by linarith
-  obtain ⟨ρ, hρprob, hρfar⟩ := exists_spread vol N h𝓜 hne hr hε₁ hg hg1
-  obtain ⟨M₀, hM₀, x₀, hx₀⟩ := hne
   -- the distribution on the edge of the hypothesis
   set μ₀ : Measure E := mix δ (Measure.dirac x₀) ρ with hμ₀
   have hμ₀prob : IsProbabilityMeasure μ₀ := mix_isProbabilityMeasure hδ (by linarith) _ _
+  have hμ₀K : OnSet μ₀ K := (onSet_dirac hK hx₀K).mix hρK δ
   have hnull : Hypothesis 𝓜 μ₀ ε₀ δ := by
     refine ⟨M₀, hM₀, ?_⟩
     have hmeas : MeasurableSet (cthickening ε₀ M₀)ᶜ := isClosed_cthickening.measurableSet.compl
@@ -635,7 +636,7 @@ theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : S
       _ = ENNReal.ofReal δ * ρ (cthickening ε₀ M₀)ᶜ := by rw [hdirac, mul_zero, zero_add]
       _ ≤ ENNReal.ofReal δ * 1 := by gcongr; exact prob_le_one
       _ = ENNReal.ofReal δ := mul_one _
-  -- move a further share `t` of the mass to the large ball
+  -- move a further share `t` of the mass to the spread part
   set t : ℝ := 2 * g / (1 - δ) with ht
   have ht0 : 0 < t := by positivity
   have ht1 : t < 1 := by
@@ -645,6 +646,7 @@ theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : S
     rw [ht, div_mul_cancel₀ _ hδ1.ne']
   set ν : Measure E := mix t μ₀ ρ with hν
   have hνprob : IsProbabilityMeasure ν := mix_isProbabilityMeasure ht0.le ht1.le _ _
+  have hνK : OnSet ν K := hμ₀K.mix hρK t
   have hfar : ∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ := by
     intro M hM
     have h1 := hρfar M hM
@@ -663,12 +665,44 @@ theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : S
     have h4 : (1 - t) * (δ * (1 - g)) + t * (1 - g) = (δ + t * (1 - δ)) * (1 - g) := by ring
     rw [h4, htδ]
     nlinarith
-  have h5 := sample_size_ge ht0 ht1 hα hβ (le_mix t μ₀ ρ) A (hacc μ₀ hμ₀prob hnull)
-    (hrej ν hνprob hfar)
+  have h5 := sample_size_ge ht0 ht1 hα hβ (le_mix t μ₀ ρ) A (hacc μ₀ hμ₀prob hμ₀K hnull)
+    (hrej ν hνprob hνK hfar)
   have h6 : (1 - t) / t = (1 - δ - 2 * g) / (2 * g) := by
     rw [ht]
     field_simp
   rwa [h6] at h5
+
+/-- **No test confirms the hypothesis exactly, whatever stray mass is allowed.** Let `𝓜` be a
+class of sets, each covered by `N` balls of radius `r`, with a nonempty member. Suppose a test on
+`n`-samples, with acceptance set `A`,
+
+* accepts with probability at least `1 - α` every distribution that satisfies the hypothesis for
+  `𝓜` at distance `ε₀` with stray mass `δ`, and
+* accepts with probability at most `β` every distribution that leaves mass at least `δ + g`
+  farther than `ε₁` from every member of `𝓜`.
+
+Then `n ≥ (1 - δ - 2 * g) / (2 * g) * log ((1 - α) / β)`. As the extra margin `g` goes to zero the
+bound grows without limit.
+
+The proof takes a distribution `μ₀` on the edge of the hypothesis: a point of a member of `𝓜`
+with mass `1 - δ`, and mass `δ` spread over a ball so large that the members of `𝓜` catch almost
+none of it (`exists_spread`). Moving a further `2 * g` of the mass from the point to the large ball gives a
+distribution `ν` that fails by the margin `δ + g`, and a sample tells `ν` from `μ₀` only if it
+contains one of the moved draws (`sample_size_ge`). This is `no_confirmation_stray_on` with the
+whole space for the region. -/
+theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)} (N : ℕ)
+    {r ε₀ ε₁ δ g α β : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty)
+    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1)
+    (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis 𝓜 μ ε₀ δ →
+      1 - α ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
+      (∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ) → (iid ν n).real A ≤ β) :
+    (1 - δ - 2 * g) / (2 * g) * Real.log ((1 - α) / β) ≤ n := by
+  obtain ⟨ρ, hρprob, hρfar⟩ := exists_spread vol N h𝓜 hne hr hε₁ hg (by linarith)
+  obtain ⟨M₀, hM₀, x₀, hx₀⟩ := hne
+  exact no_confirmation_stray_on MeasurableSet.univ (by simp [OnSet]) hρfar hM₀ hx₀ (mem_univ x₀)
+    hδ hg hδg hα hβ A (fun μ hμ _ h => hacc μ hμ h) (fun ν hν _ h => hrej ν hν h)
 
 /-- `no_confirmation_stray` for the class of sets covered by `N ≥ 1` balls of radius `r`. -/
 theorem no_confirmation_stray_covered (vol : Measure E) [vol.IsAddHaarMeasure] {N : ℕ}

@@ -7,7 +7,7 @@ public import ManifoldHypothesis.Tolerant
 
 `no_confirmation_stray` in `Tolerant.lean` shows that a test which must accept stray mass `δ` and
 reject stray mass `δ + g` needs a number of samples of order `1 / g`. This file improves the
-order to `δ / g ^ 2`, for a test whose acceptance set is measurable.
+order to `δ / g ^ 2`.
 
 The reason is counting. The two distributions compared differ only in how much of their mass is
 stray, `δ` against `δ + 2 * g`. A sample tells them apart only through how many of its draws are
@@ -20,9 +20,13 @@ cases differ in it by `2 * g * n`, so the difference shows only when `n` is of o
    on the second, satisfy this with `c = 1 + (q - q') ^ 2 / (q' * (1 - q'))`.
 3. `SqDominated.iid`: the property passes to samples of size `n`, with constant `c ^ n`.
 4. `sample_size_ge_of_sqDominated`: so a test that accepts `μ` with probability at least `1 - α`
-   and `ν` with probability at most `β` has `log ((1 - α) ^ 2 / β) ≤ n * (c - 1)`.
+   and `ν` with probability at most `β` has `log ((1 - α) ^ 2 / β) ≤ n * (c - 1)`. The set of
+   samples on which the test accepts need not be measurable, because every set lies in a
+   measurable one that has the same probability under both distributions.
 5. `no_confirmation_stray_sq`: applied to the two distributions of `no_confirmation_stray`, this
    gives `n ≥ (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * log ((1 - α) ^ 2 / β)`.
+6. `no_confirmation_stray_sq_on`: the same bound with the data confined to a region, from which
+   item 5 follows by taking the whole space.
 -/
 
 @[expose] public section
@@ -188,20 +192,28 @@ theorem SqDominated.sq_iid_real_le {ν μ : Measure X} [IsProbabilityMeasure ν]
 /-- **How many samples it takes to tell `ν` from `μ`, from the mean square.** Let `μ` be dominated
 by `ν` in mean square with constant `c > 1`. If a test accepts under `μ` with probability at least
 `1 - α` and under `ν` with probability at most `β`, then
-`log ((1 - α) ^ 2 / β) ≤ n * (c - 1)`. -/
+`log ((1 - α) ^ 2 / β) ≤ n * (c - 1)`. The acceptance set `A` may be any set of samples: the proof
+replaces it by a measurable set `T` that contains it and has the same probability under both
+distributions. -/
 theorem sample_size_ge_of_sqDominated {μ ν : Measure X} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {c α β : ℝ} (hc : 1 ≤ c) (hα : α < 1) (hβ : 0 < β)
-    (h : SqDominated μ ν c) {n : ℕ} {A : Set (Fin n → X)} (hA : MeasurableSet A)
+    (h : SqDominated μ ν c) {n : ℕ} (A : Set (Fin n → X))
     (hμA : 1 - α ≤ (ManifoldHypothesis.iid μ n).real A)
     (hνA : (ManifoldHypothesis.iid ν n).real A ≤ β) :
     Real.log ((1 - α) ^ 2 / β) ≤ n * (c - 1) := by
   have hc0 : 0 < c := by linarith
-  have h1 := h.sq_iid_real_le hc0.le hA
+  obtain ⟨T, -, hT, hTμ, hTν⟩ := exists_measurable_superset₂
+    (ManifoldHypothesis.iid μ n) (ManifoldHypothesis.iid ν n) A
+  have hμT : 1 - α ≤ (ManifoldHypothesis.iid μ n).real T := by
+    rwa [measureReal_def, hTμ, ← measureReal_def]
+  have hνT : (ManifoldHypothesis.iid ν n).real T ≤ β := by
+    rwa [measureReal_def, hTν, ← measureReal_def]
+  have h1 := h.sq_iid_real_le hc0.le hT
   have h2 : (1 - α) ^ 2 ≤ c ^ n * β := by
-    calc (1 - α) ^ 2 ≤ (ManifoldHypothesis.iid μ n).real A ^ 2 :=
-          pow_le_pow_left₀ (by linarith) hμA 2
-      _ ≤ c ^ n * (ManifoldHypothesis.iid ν n).real A := h1
-      _ ≤ c ^ n * β := mul_le_mul_of_nonneg_left hνA (pow_nonneg hc0.le n)
+    calc (1 - α) ^ 2 ≤ (ManifoldHypothesis.iid μ n).real T ^ 2 :=
+          pow_le_pow_left₀ (by linarith) hμT 2
+      _ ≤ c ^ n * (ManifoldHypothesis.iid ν n).real T := h1
+      _ ≤ c ^ n * β := mul_le_mul_of_nonneg_left hνT (pow_nonneg hc0.le n)
   have h3 : (1 - α) ^ 2 / β ≤ c ^ n := by
     rw [div_le_iff₀ hβ]
     exact h2
@@ -220,38 +232,39 @@ section NoConfirmationSq
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Nontrivial E] [MeasurableSpace E] [BorelSpace E]
 
-/-- **With stray mass allowed, the cost grows with the square of the closeness.** Let `𝓜` be a
-class of sets, each covered by `N` balls of radius `r`, with a nonempty member. Suppose a test on
-`n`-samples, with a measurable acceptance set `A`,
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E] in
+/-- **The bound of `no_confirmation_stray_sq`, with the data confined to a region.** Let `K` be a
+measurable set, the region the data are promised to lie in. Let `ρ` be a distribution on `K` that
+leaves at least `1 - g` of its mass farther than `ε₁` from every member of the class `𝓜`, and let
+`x₀` be a point of `K` that lies on a member of `𝓜`. Suppose a test on `n`-samples, with
+acceptance set `A`,
 
-* accepts with probability at least `1 - α` every distribution that satisfies the hypothesis for
-  `𝓜` at distance `ε₀` with stray mass `δ`, and
-* accepts with probability at most `β` every distribution that leaves mass at least `δ + g`
-  farther than `ε₁` from every member of `𝓜`.
+* accepts with probability at least `1 - α` every distribution on `K` that satisfies the
+  hypothesis for `𝓜` at distance `ε₀` with stray mass `δ`, and
+* accepts with probability at most `β` every distribution on `K` that leaves mass at least
+  `δ + g` farther than `ε₁` from every member of `𝓜`.
 
-Then `n ≥ (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * log ((1 - α) ^ 2 / β)`. For a fixed
-`δ > 0` this grows like `1 / g ^ 2` as the extra margin `g` goes to zero, where
-`no_confirmation_stray` grows like `1 / g`.
+Then `n ≥ (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * log ((1 - α) ^ 2 / β)`.
 
-The two distributions are those of `no_confirmation_stray`: a point of a member of `𝓜` and a
-distribution spread over a large ball, mixed with weight `δ` on the spread part for one and
-`δ + 2 * g` for the other. A sample tells them apart only through how many of its draws are
-stray, and the two counts differ by less than their own spread until `n` is of order
-`δ / g ^ 2` (`SqDominated.iid`). -/
-theorem no_confirmation_stray_sq (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)}
-    (N : ℕ) {r ε₀ ε₁ δ g α β : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty)
-    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1)
-    (hβ : 0 < β) {n : ℕ} {A : Set (Fin n → E)} (hA : MeasurableSet A)
-    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis 𝓜 μ ε₀ δ →
+The two distributions are those of `no_confirmation_stray_on`: the point `x₀` and the
+distribution `ρ`, mixed with weight `δ` on `ρ` for one and `δ + 2 * g` for the other. A sample
+tells them apart only through how many of its draws come from `ρ`, and the two counts differ by
+less than their own spread until `n` is of order `δ / g ^ 2` (`SqDominated.iid`). -/
+theorem no_confirmation_stray_sq_on {𝓜 : Set (Set E)} {K : Set E} (hK : MeasurableSet K)
+    {ρ : Measure E} [IsProbabilityMeasure ρ] (hρK : OnSet ρ K) {ε₀ ε₁ δ g α β : ℝ}
+    (hρfar : ∀ M ∈ 𝓜, ENNReal.ofReal (1 - g) ≤ ρ (cthickening ε₁ M)ᶜ)
+    {M₀ : Set E} (hM₀ : M₀ ∈ 𝓜) {x₀ : E} (hx₀ : x₀ ∈ M₀) (hx₀K : x₀ ∈ K)
+    (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1) (hβ : 0 < β) {n : ℕ}
+    (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → OnSet μ K → Hypothesis 𝓜 μ ε₀ δ →
       1 - α ≤ (iid μ n).real A)
-    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → OnSet ν K →
       (∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ) → (iid ν n).real A ≤ β) :
     (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * Real.log ((1 - α) ^ 2 / β) ≤ n := by
-  obtain ⟨ρ, hρprob, hρfar⟩ := exists_spread vol N h𝓜 hne hr hε₁ hg (by linarith)
-  obtain ⟨M₀, hM₀, x₀, hx₀⟩ := hne
   -- the distribution on the edge of the hypothesis
   set μ₀ : Measure E := mix δ (Measure.dirac x₀) ρ with hμ₀
   have hμ₀prob : IsProbabilityMeasure μ₀ := mix_isProbabilityMeasure hδ (by linarith) _ _
+  have hμ₀K : OnSet μ₀ K := (onSet_dirac hK hx₀K).mix hρK δ
   have hnull : Hypothesis 𝓜 μ₀ ε₀ δ := by
     refine ⟨M₀, hM₀, ?_⟩
     have hmeas : MeasurableSet (cthickening ε₀ M₀)ᶜ := isClosed_cthickening.measurableSet.compl
@@ -269,6 +282,7 @@ theorem no_confirmation_stray_sq (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 
   set ν : Measure E := mix (δ + 2 * g) (Measure.dirac x₀) ρ with hν
   have hνprob : IsProbabilityMeasure ν :=
     mix_isProbabilityMeasure (by linarith) (by linarith) _ _
+  have hνK : OnSet ν K := (onSet_dirac hK hx₀K).mix hρK (δ + 2 * g)
   have hfar : ∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ := by
     intro M hM
     refine le_trans ?_ ((mul_le_mul_right (hρfar M hM) _).trans (le_mix' (δ + 2 * g) _ ρ _))
@@ -277,34 +291,66 @@ theorem no_confirmation_stray_sq (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 
     nlinarith
   have hdom := sqDominated_mix (Measure.dirac x₀) ρ hδ (by linarith : δ ≤ 1)
     (by linarith : 0 < δ + 2 * g) hδg
-  have hK : 0 < (δ + 2 * g) * (1 - (δ + 2 * g)) := mul_pos (by linarith) (by linarith)
+  have hpos : 0 < (δ + 2 * g) * (1 - (δ + 2 * g)) := mul_pos (by linarith) (by linarith)
   have hc1 : 1 ≤ 1 + (δ - (δ + 2 * g)) ^ 2 / ((δ + 2 * g) * (1 - (δ + 2 * g))) := by
     have : 0 ≤ (δ - (δ + 2 * g)) ^ 2 / ((δ + 2 * g) * (1 - (δ + 2 * g))) := by positivity
     linarith
-  have h5 := sample_size_ge_of_sqDominated hc1 hα hβ hdom hA (hacc μ₀ hμ₀prob hnull)
-    (hrej ν hνprob hfar)
+  have h5 := sample_size_ge_of_sqDominated hc1 hα hβ hdom A (hacc μ₀ hμ₀prob hμ₀K hnull)
+    (hrej ν hνprob hνK hfar)
   have h6 : (n : ℝ) * (1 + (δ - (δ + 2 * g)) ^ 2 / ((δ + 2 * g) * (1 - (δ + 2 * g))) - 1) =
       n * (4 * g ^ 2) / ((δ + 2 * g) * (1 - δ - 2 * g)) := by
     have e1 : (δ - (δ + 2 * g)) ^ 2 = 4 * g ^ 2 := by ring
     have e2 : 1 - (δ + 2 * g) = 1 - δ - 2 * g := by ring
     rw [e1, e2]
     ring
-  have hK' : 0 < (δ + 2 * g) * (1 - δ - 2 * g) := mul_pos (by linarith) (by linarith)
-  rw [h6, le_div_iff₀ hK'] at h5
+  have hpos' : 0 < (δ + 2 * g) * (1 - δ - 2 * g) := mul_pos (by linarith) (by linarith)
+  rw [h6, le_div_iff₀ hpos'] at h5
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith
+
+/-- **With stray mass allowed, the cost grows with the square of the closeness.** Let `𝓜` be a
+class of sets, each covered by `N` balls of radius `r`, with a nonempty member. Suppose a test on
+`n`-samples, with acceptance set `A`,
+
+* accepts with probability at least `1 - α` every distribution that satisfies the hypothesis for
+  `𝓜` at distance `ε₀` with stray mass `δ`, and
+* accepts with probability at most `β` every distribution that leaves mass at least `δ + g`
+  farther than `ε₁` from every member of `𝓜`.
+
+Then `n ≥ (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * log ((1 - α) ^ 2 / β)`. For a fixed
+`δ > 0` this grows like `1 / g ^ 2` as the extra margin `g` goes to zero, where
+`no_confirmation_stray` grows like `1 / g`.
+
+The two distributions are those of `no_confirmation_stray`: a point of a member of `𝓜` and a
+distribution spread over a large ball, mixed with weight `δ` on the spread part for one and
+`δ + 2 * g` for the other. A sample tells them apart only through how many of its draws are
+stray, and the two counts differ by less than their own spread until `n` is of order
+`δ / g ^ 2` (`SqDominated.iid`). This is `no_confirmation_stray_sq_on` with the whole space for
+the region. -/
+theorem no_confirmation_stray_sq (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)}
+    (N : ℕ) {r ε₀ ε₁ δ g α β : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty)
+    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1)
+    (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis 𝓜 μ ε₀ δ →
+      1 - α ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
+      (∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ) → (iid ν n).real A ≤ β) :
+    (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * Real.log ((1 - α) ^ 2 / β) ≤ n := by
+  obtain ⟨ρ, hρprob, hρfar⟩ := exists_spread vol N h𝓜 hne hr hε₁ hg (by linarith)
+  obtain ⟨M₀, hM₀, x₀, hx₀⟩ := hne
+  exact no_confirmation_stray_sq_on MeasurableSet.univ (by simp [OnSet]) hρfar hM₀ hx₀
+    (mem_univ x₀) hδ hg hδg hα hβ A (fun μ hμ _ h => hacc μ hμ h) (fun ν hν _ h => hrej ν hν h)
 
 /-- `no_confirmation_stray_sq` for the class of sets covered by `N ≥ 1` balls of radius `r`. -/
 theorem no_confirmation_stray_sq_covered (vol : Measure E) [vol.IsAddHaarMeasure] {N : ℕ}
     (hN : 0 < N) {r ε₀ ε₁ δ g α β : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g)
-    (hδg : δ + 2 * g < 1) (hα : α < 1) (hβ : 0 < β) {n : ℕ} {A : Set (Fin n → E)}
-    (hA : MeasurableSet A)
+    (hδg : δ + 2 * g < 1) (hα : α < 1) (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
     (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis (coveredSets N r) μ ε₀ δ →
       1 - α ≤ (iid μ n).real A)
     (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (δ + g) →
       (iid ν n).real A ≤ β) :
     (δ + 2 * g) * (1 - δ - 2 * g) / (4 * g ^ 2) * Real.log ((1 - α) ^ 2 / β) ≤ n := by
-  refine no_confirmation_stray_sq vol N subset_rfl ?_ hr hε₁ hδ hg hδg hα hβ hA hacc hrej
+  refine no_confirmation_stray_sq vol N subset_rfl ?_ hr hε₁ hδ hg hδg hα hβ A hacc hrej
   refine ⟨{0}, ⟨fun _ => 0, fun x hx => mem_iUnion.2 ⟨⟨0, hN⟩, ?_⟩⟩, singleton_nonempty 0⟩
   rw [mem_singleton_iff.1 hx]
   exact mem_closedBall_self hr
