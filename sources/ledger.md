@@ -1,6 +1,6 @@
 # Source ledger
 
-Every source the write-up cites is listed here under a key such as `[FMN16]`. Each entry gives the link, what was opened, and the exact words relied on. The researcher model opened every source on 6 December 2026 (7 December UTC), after the predictions in `records/predictions.md` were committed, and saved its text. `loop/check_quotes.py` then checked that each quoted passage below appears word for word in the saved text. The saved texts are not in this repository, because most of them are under copyright.
+Every source the write-up cites is listed here under a key such as `[FMN16]`. Each entry gives the link, what was opened, and the exact words relied on. The researcher model opened every source on the manifold hypothesis on 6 December 2026 (7 December UTC), after the predictions in `records/predictions.md` were committed, and saved its text. One source is an exception. The essay [Carlini26] was read before the predictions were written, as that file says, and its text was saved with the others. An earlier version of this paragraph said that every source was opened after the predictions. `loop/check_quotes.py` then checked that each quoted passage below appears word for word in the saved text. The saved texts are not in this repository, because most of them are under copyright.
 
 No person has checked these sources. A reader who doubts a quotation can open the link and search for it.
 
