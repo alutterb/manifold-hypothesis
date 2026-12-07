@@ -22,5 +22,13 @@
     "chunk": "chunks/02-unbounded.md",
     "review": "reviews/02-unbounded-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Exactly on a surface: settled by noise, not by a sample",
+    "summary": "Read strictly, as data lying exactly on a lower-dimensional surface, the hypothesis is false as soon as the measurements carry any independent, smoothly spread noise, however small, and true whenever the data take finitely many values. No test on a sample can tell the difference, because one that rarely objects when the strict reading is true rarely objects to anything, and none can confirm it.",
+    "chunk": "chunks/03-exact.md",
+    "review": "reviews/03-exact-round1.md",
+    "rounds": 1
   }
 ]

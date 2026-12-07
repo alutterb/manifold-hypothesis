@@ -222,7 +222,9 @@ Christopher R. Genovese, Marco Perone-Pacifico, Isabella Verdinelli, Larry Wasse
 
 > "are unobserved variables drawn from a distribution supported on a manifold"
 
-Used for: the standard way to show that no procedure can succeed with few samples, by exhibiting two distributions that few samples cannot tell apart. Our lower bound is of this kind and is proved directly in Lean; we do not use the lemma as stated there. The second passage is from the paper's model of data as a point on a manifold plus noise.
+> "In other words, the noise is perpendicular to the manifold."
+
+Used for: the standard way to show that no procedure can succeed with few samples, by exhibiting two distributions that few samples cannot tell apart. Our lower bound is of this kind and is proved directly in Lean; we do not use the lemma as stated there. The second passage is from the paper's model of data as a point on a manifold plus noise. The third says what the noise is in that model: it is drawn on the normal to the manifold at the clean point, so it depends on that point. Our theorem on noise asks for noise that is independent of the clean point and has a density, and does not cover that model.
 
 ### [FW95]
 Sally Floyd, Manfred Warmuth. *Sample Compression, Learnability, and the Vapnik-Chervonenkis Dimension.* Machine Learning 21, 269–304, 1995. https://link.springer.com/content/pdf/10.1007/BF00993593.pdf
