@@ -61,6 +61,8 @@ open ManifoldHypothesis
 #print axioms IsGraphCurve.contDiff
 #print axioms IsGraphCurve.injective
 #print axioms IsGraphCurve.isClosedEmbedding
+#print axioms IsGraphCurve.exists_mul_abs_le_dist
+#print axioms IsGraphCurve.not_isCompact_range
 #print axioms IsGraphCurve.deriv_ne_zero
 #print axioms IsGraphCurve.exists_straightening
 #print axioms IsGraphCurve.isSubmanifold
@@ -74,6 +76,7 @@ open ManifoldHypothesis
 #print axioms onSet_graphCurve_of_finite
 #print axioms length_ge_of_near_separated
 #print axioms card_sub_one_mul_le_of_length_le
+#print axioms IsGraphCurve.eVariationOn_eq_top
 
 -- Read exactly, it fails for every distribution with a density.
 #print axioms addHaar_image_eq_zero_of_finrank_lt
@@ -151,6 +154,7 @@ open ManifoldHypothesis
 #print axioms tolerant_test_rejects
 #print axioms tolerant_test_accepts_of_sample_size
 #print axioms tolerant_test_rejects_of_sample_size
+#print axioms exists_spread
 #print axioms no_confirmation_stray
 #print axioms no_confirmation_stray_covered
 #print axioms tolerant_test_example
@@ -163,3 +167,14 @@ open ManifoldHypothesis
 #print axioms reject_le_of_covered
 #print axioms sq_ge_of_covered
 #print axioms sq_ge_of_covered_example
+
+-- With stray mass allowed, the cost grows with the square of the closeness.
+#print axioms sq_integral_le
+#print axioms integral_mix
+#print axioms sqDominated_mix
+#print axioms SqDominated.iid
+#print axioms SqDominated.sq_iid_real_le
+#print axioms sample_size_ge_of_sqDominated
+#print axioms no_confirmation_stray_sq
+#print axioms no_confirmation_stray_sq_covered
+#print axioms no_confirmation_stray_sq_example

@@ -3,6 +3,7 @@ module
 public import ManifoldHypothesis.Exact
 public import ManifoldHypothesis.Tolerant
 public import ManifoldHypothesis.ClassSize
+public import ManifoldHypothesis.SecondMoment
 
 /-!
 # Worked numbers
@@ -29,6 +30,8 @@ that Lean checks the arithmetic as well.
 7. `sq_ge_of_covered_example`: with errors of a twentieth, every test of the class covered by a
    hundred balls needs at least 10 samples, and of the class covered by ten thousand balls at
    least 95.
+8. `no_confirmation_stray_sq_example`: a test with a measurable acceptance set needs at least
+   1,632 samples to separate a stray mass of 1/20 from one of 11/200, where item 5 gives 277.
 -/
 
 @[expose] public section
@@ -214,6 +217,40 @@ theorem no_confirmation_stray_example (vol : Measure E) [vol.IsAddHaarMeasure] {
   have hlog := log_nineteen_gt'
   have hreal : (276 : ℝ) < n := by linarith
   have hnat : 276 < n := by exact_mod_cast hreal
+  omega
+
+/-- `2 ^ 96 * 20 ^ 23 < 361 ^ 23`, so `96 * log 2 < 23 * log (361 / 20)`. -/
+theorem log_361_div_20_gt : 96 * Real.log 2 < 23 * Real.log (361 / 20) := by
+  have h : Real.log ((2 : ℝ) ^ 96) < Real.log ((361 / 20 : ℝ) ^ 23) :=
+    Real.log_lt_log (by positivity) (by norm_num)
+  rwa [Real.log_pow, Real.log_pow] at h
+
+/-- **The job of `no_confirmation_stray_example` needs 1,632 samples, not 277.** Suppose a test
+on `n`-samples with a measurable acceptance set accepts with probability at least 19/20 every
+distribution that satisfies the hypothesis for `N ≥ 1` balls with a twentieth of the mass allowed
+to stray, and accepts with probability at most 1/20 every distribution that leaves at least
+11/200 of its mass farther than `ε₁` from every set covered by `N` balls of radius `r`. Then
+`n ≥ 1632`. -/
+theorem no_confirmation_stray_sq_example (vol : Measure E) [vol.IsAddHaarMeasure] {N : ℕ}
+    (hN : 0 < N) {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) {n : ℕ} {A : Set (Fin n → E)}
+    (hA : MeasurableSet A)
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ →
+      Hypothesis (coveredSets N r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (11 / 200) →
+      (iid ν n).real A ≤ 1 / 20) :
+    1632 ≤ n := by
+  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
+  have h := no_confirmation_stray_sq_covered vol hN (δ := 1 / 20) (g := 1 / 200) (α := 1 / 20)
+    (β := 1 / 20) hr hε₁ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hA
+    hacc fun ν hν hfar => hrej ν hν (e ▸ hfar)
+  have h1 : ((1 : ℝ) - 1 / 20) ^ 2 / (1 / 20) = 361 / 20 := by norm_num
+  have h2 : ((1 : ℝ) / 20 + 2 * (1 / 200)) * (1 - 1 / 20 - 2 * (1 / 200)) / (4 * (1 / 200) ^ 2) =
+      564 := by norm_num
+  rw [h1, h2] at h
+  have hl2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog := log_361_div_20_gt
+  have hreal : (1631 : ℝ) < n := by linarith
+  have hnat : 1631 < n := by exact_mod_cast hreal
   omega
 
 omit [Nontrivial E] in

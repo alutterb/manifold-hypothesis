@@ -16,9 +16,11 @@ Four facts, each about a class of sets with no limit on size or bending.
    `δ > 0`, has all but `δ` of its mass within `ε` of such a curve. When the mass sits on a
    compact set no stray mass is needed (`hypothesis_graphCurves_of_compact`), and when it sits on
    a finite set the distance can be zero as well (`onSet_graphCurve_of_finite`).
-4. `length_ge_of_near_separated`: what the fit costs. A curve that comes within `ε` of each of
-   `m + 1` points, any two of them at least `s` apart, has length at least `m * (s - 2 * ε)`.
-   So a bound on length is enough to make the hypothesis fail for some samples.
+4. `length_ge_of_near_separated`: what the fit costs. A stretch of curve that comes within `ε`
+   of each of `m + 1` points, any two of them at least `s` apart, has length at least
+   `m * (s - 2 * ε)`. So a bound on the length of the stretch is enough to make the hypothesis
+   fail for some samples. A graph curve as a whole is infinitely long
+   (`IsGraphCurve.eVariationOn_eq_top`).
 -/
 
 @[expose] public section
@@ -185,22 +187,23 @@ theorem onSet_graphCurve_of_finite (μ : Measure E) {S : Set E} (hS : S.Finite) 
 
 end Measure
 
-/-- **What fitting costs.** Let `γ` be any curve, with no assumption of smoothness, and let `P` be
-finitely many points, any two of them at least `s` apart, such that the curve comes within `ε` of
-each. Then the length of the curve is at least `(number of points - 1) * (s - 2 * ε)`.
+/-- **What fitting costs.** Let `γ` be any curve, with no assumption of smoothness, and `T` a set
+of times. Let `P` be finitely many points, any two of them at least `s` apart, such that the curve
+comes within `ε` of each at some time in `T`. Then the part of the curve traced at the times in
+`T` has length at least `(number of points - 1) * (s - 2 * ε)`.
 
-The length is `eVariationOn γ univ`: the supremum, over finite increasing lists of times, of the
-summed distances between consecutive points of the curve. -/
-theorem length_ge_of_near_separated {F : Type*} [PseudoMetricSpace F] (γ : ℝ → F) (P : Finset F)
-    {ε s : ℝ} (hnear : ∀ p ∈ P, ∃ t, dist (γ t) p ≤ ε)
+The length is `eVariationOn γ T`: the supremum, over finite increasing lists of times in `T`, of
+the summed distances between consecutive points of the curve. -/
+theorem length_ge_of_near_separated {F : Type*} [PseudoMetricSpace F] (γ : ℝ → F) (T : Set ℝ)
+    (P : Finset F) {ε s : ℝ} (hnear : ∀ p ∈ P, ∃ t ∈ T, dist (γ t) p ≤ ε)
     (hsep : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → s ≤ dist p q) :
-    ENNReal.ofReal (((P.card - 1 : ℕ) : ℝ) * (s - 2 * ε)) ≤ eVariationOn γ univ := by
+    ENNReal.ofReal (((P.card - 1 : ℕ) : ℝ) * (s - 2 * ε)) ≤ eVariationOn γ T := by
   classical
   rcases le_or_gt (s - 2 * ε) 0 with h | h
   · rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) h)]
     exact zero_le
   -- A time at which the curve is near each point. Different points get different times.
-  choose! t ht using hnear
+  choose! t htT ht using hnear
   have htinj : Set.InjOn t (P : Set F) := by
     intro p hp q hq hpq
     by_contra hne
@@ -225,9 +228,13 @@ theorem length_ge_of_near_separated {F : Type*} [PseudoMetricSpace F] (γ : ℝ 
     refine e.monotone ?_
     simp only [Fin.mk_le_mk]
     omega
-  have hsum := eVariationOn.sum_le (f := γ) (s := univ) (n := m) hu (fun _ => mem_univ _)
-  refine le_trans ?_ hsum
   have hmem : ∀ j, u j ∈ P.image t := fun j => Finset.orderEmbOfFin_mem _ hcard _
+  have huT : ∀ j, u j ∈ T := fun j => by
+    obtain ⟨p, hp, hpu⟩ := Finset.mem_image.1 (hmem j)
+    rw [← hpu]
+    exact htT p hp
+  have hsum := eVariationOn.sum_le (f := γ) (s := T) (n := m) hu huT
+  refine le_trans ?_ hsum
   -- Between consecutive times the curve travels at least `s - 2 * ε`.
   have hterm : ∀ i ∈ Finset.range m,
       ENNReal.ofReal (s - 2 * ε) ≤ edist (γ (u (i + 1))) (γ (u i)) := by
@@ -256,14 +263,37 @@ theorem length_ge_of_near_separated {F : Type*} [PseudoMetricSpace F] (γ : ℝ 
     _ ≤ ∑ i ∈ Finset.range m, edist (γ (u (i + 1))) (γ (u i)) :=
         Finset.card_nsmul_le_sum _ _ _ hterm
 
-/-- **A length bound can be contradicted by a sample.** If a curve of length at most `L` comes
-within `ε` of each point of `P`, and any two points of `P` are at least `s` apart, then
-`(number of points - 1) * (s - 2 * ε) ≤ L`. -/
+/-- **A length bound can be contradicted by a sample.** If the part of a curve traced at the times
+in `T` has length at most `L` and comes within `ε` of each point of `P`, and any two points of `P`
+are at least `s` apart, then `(number of points - 1) * (s - 2 * ε) ≤ L`. -/
 theorem card_sub_one_mul_le_of_length_le {F : Type*} [PseudoMetricSpace F] (γ : ℝ → F)
-    (P : Finset F) {ε s L : ℝ} (hL : 0 ≤ L) (hlen : eVariationOn γ univ ≤ ENNReal.ofReal L)
-    (hnear : ∀ p ∈ P, ∃ t, dist (γ t) p ≤ ε)
+    (T : Set ℝ) (P : Finset F) {ε s L : ℝ} (hL : 0 ≤ L)
+    (hlen : eVariationOn γ T ≤ ENNReal.ofReal L) (hnear : ∀ p ∈ P, ∃ t ∈ T, dist (γ t) p ≤ ε)
     (hsep : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → s ≤ dist p q) :
     ((P.card - 1 : ℕ) : ℝ) * (s - 2 * ε) ≤ L :=
-  (ENNReal.ofReal_le_ofReal_iff hL).1 ((length_ge_of_near_separated γ P hnear hsep).trans hlen)
+  (ENNReal.ofReal_le_ofReal_iff hL).1 ((length_ge_of_near_separated γ T P hnear hsep).trans hlen)
+
+/-- **A graph curve is infinitely long.** So a bound on length has to be a bound on the part of
+the curve traced over a set of times, as in `card_sub_one_mul_le_of_length_le`. -/
+theorem IsGraphCurve.eVariationOn_eq_top {γ : ℝ → E} (h : IsGraphCurve γ) :
+    eVariationOn γ univ = ⊤ := by
+  obtain ⟨c, hc, hdist⟩ := h.exists_mul_abs_le_dist
+  by_contra htop
+  obtain ⟨m, hm⟩ := ENNReal.exists_nat_mul_gt (ENNReal.ofReal_pos.2 hc).ne' htop
+  have hsum := eVariationOn.sum_le (f := γ) (s := univ) (n := m) (u := fun i => (i : ℝ))
+    (fun i j hij => Nat.cast_le.2 hij) (fun _ => mem_univ _)
+  have hterm : ∀ i ∈ Finset.range m,
+      ENNReal.ofReal c ≤ edist (γ ((i + 1 : ℕ) : ℝ)) (γ (i : ℝ)) := by
+    intro i _
+    rw [edist_dist]
+    refine ENNReal.ofReal_le_ofReal ?_
+    simpa using hdist ((i + 1 : ℕ) : ℝ) (i : ℝ)
+  have hle : (m : ℝ≥0∞) * ENNReal.ofReal c ≤ eVariationOn γ univ := by
+    calc (m : ℝ≥0∞) * ENNReal.ofReal c = (Finset.range m).card • ENNReal.ofReal c := by
+          rw [Finset.card_range, nsmul_eq_mul]
+      _ ≤ ∑ i ∈ Finset.range m, edist (γ ((i + 1 : ℕ) : ℝ)) (γ (i : ℝ)) :=
+          Finset.card_nsmul_le_sum _ _ _ hterm
+      _ ≤ eVariationOn γ univ := hsum
+  exact absurd hm (not_lt.2 hle)
 
 end ManifoldHypothesis

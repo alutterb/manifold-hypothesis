@@ -174,7 +174,7 @@ def IsGraphCurve (γ : ℝ → E) : Prop :=
   ContDiff ℝ ω γ ∧ ∃ ℓ : E →L[ℝ] ℝ, ∀ t, ℓ (γ t) = t
 
 /-- The unbounded class: the images of smooth curves that are graphs over a line. Nothing limits
-their length or how sharply they bend. -/
+how much of a curve lies in a bounded region, or how sharply it bends. -/
 def graphCurves : Set (Set E) :=
   {M | ∃ γ : ℝ → E, IsGraphCurve γ ∧ M = range γ}
 
@@ -195,6 +195,34 @@ theorem IsGraphCurve.isClosedEmbedding {γ : ℝ → E} (h : IsGraphCurve γ) :
     Topology.IsClosedEmbedding γ := by
   obtain ⟨hγ, ℓ, hℓ⟩ := h
   exact Function.LeftInverse.isClosedEmbedding hℓ ℓ.continuous hγ.continuous
+
+/-- Two points of such a curve are at least as far apart as their parameters, up to a constant.
+The linear function that reads the parameter stretches no distance by more than its norm. -/
+theorem IsGraphCurve.exists_mul_abs_le_dist {γ : ℝ → E} (h : IsGraphCurve γ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ s t, c * |s - t| ≤ dist (γ s) (γ t) := by
+  obtain ⟨-, ℓ, hℓ⟩ := h
+  have hℓ0 : 0 < ‖ℓ‖ := by
+    rw [norm_pos_iff]
+    rintro rfl
+    simpa using hℓ 1
+  refine ⟨‖ℓ‖⁻¹, inv_pos.2 hℓ0, fun s t => ?_⟩
+  have h1 : |s - t| ≤ ‖ℓ‖ * dist (γ s) (γ t) := by
+    calc |s - t| = ‖ℓ (γ s - γ t)‖ := by rw [map_sub, hℓ, hℓ, Real.norm_eq_abs]
+      _ ≤ ‖ℓ‖ * ‖γ s - γ t‖ := ℓ.le_opNorm _
+      _ = ‖ℓ‖ * dist (γ s) (γ t) := by rw [dist_eq_norm]
+  rwa [inv_mul_le_iff₀ hℓ0]
+
+/-- The image of such a curve is not compact: the curve runs off to infinity in both
+directions. -/
+theorem IsGraphCurve.not_isCompact_range {γ : ℝ → E} (h : IsGraphCurve γ) :
+    ¬ IsCompact (range γ) := by
+  obtain ⟨-, ℓ, hℓ⟩ := h
+  intro hK
+  have h1 : IsCompact (ℓ '' range γ) := hK.image ℓ.continuous
+  have h2 : ℓ '' range γ = univ :=
+    eq_univ_of_forall fun t => ⟨γ t, mem_range_self t, hℓ t⟩
+  rw [h2] at h1
+  exact noncompact_univ ℝ h1
 
 /-- The velocity of such a curve is never zero. -/
 theorem IsGraphCurve.deriv_ne_zero {γ : ℝ → E} (h : IsGraphCurve γ) (t : ℝ) :

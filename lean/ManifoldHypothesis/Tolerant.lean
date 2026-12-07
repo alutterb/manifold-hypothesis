@@ -30,7 +30,7 @@ of radius `r + ε` cover all of it but at most `k` points (`tolerantAccept`).
    stray mass `δ`, and rejects every distribution that leaves mass `δ + g` away from every member
    of the class, needs `n ≥ (1 - δ - 2 * g) / (2 * g) * log ((1 - α) / β)` samples. The bound
    grows without limit as `g` goes to zero, so no test confirms the hypothesis exactly, whatever
-   stray mass is allowed.
+   stray mass is allowed. `SecondMoment.lean` has a bound that grows faster, like `1 / g ^ 2`.
 -/
 
 @[expose] public section
@@ -531,35 +531,15 @@ section NoConfirmation
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Nontrivial E] [MeasurableSpace E] [BorelSpace E]
 
-/-- **No test confirms the hypothesis exactly, whatever stray mass is allowed.** Let `𝓜` be a
-class of sets, each covered by `N` balls of radius `r`, with a nonempty member. Suppose a test on
-`n`-samples, with acceptance set `A`,
-
-* accepts with probability at least `1 - α` every distribution that satisfies the hypothesis for
-  `𝓜` at distance `ε₀` with stray mass `δ`, and
-* accepts with probability at most `β` every distribution that leaves mass at least `δ + g`
-  farther than `ε₁` from every member of `𝓜`.
-
-Then `n ≥ (1 - δ - 2 * g) / (2 * g) * log ((1 - α) / β)`. As the extra margin `g` goes to zero the
-bound grows without limit.
-
-The proof takes a distribution `μ₀` on the edge of the hypothesis: a point of a member of `𝓜`
-with mass `1 - δ`, and mass `δ` spread over a ball so large that the members of `𝓜` catch almost
-none of it. Moving a further `2 * g` of the mass from the point to the large ball gives a
-distribution `ν` that fails by the margin `δ + g`, and a sample tells `ν` from `μ₀` only if it
-contains one of the moved draws (`sample_size_ge`). -/
-theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)} (N : ℕ)
-    {r ε₀ ε₁ δ g α β : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty)
-    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1)
-    (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
-    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis 𝓜 μ ε₀ δ →
-      1 - α ≤ (iid μ n).real A)
-    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
-      (∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ) → (iid ν n).real A ≤ β) :
-    (1 - δ - 2 * g) / (2 * g) * Real.log ((1 - α) / β) ≤ n := by
+/-- **A distribution that the whole class misses.** Let every member of `𝓜` be covered by `N`
+balls of radius `r`. For any `g > 0` there is a distribution, uniform on a large enough ball,
+that leaves at least `1 - g` of its mass farther than `ε₁` from each member of `𝓜`. -/
+theorem exists_spread (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)} (N : ℕ)
+    {r ε₁ g : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty) (hr : 0 ≤ r)
+    (hε₁ : 0 ≤ ε₁) (hg : 0 < g) (hg1 : g ≤ 1) :
+    ∃ ρ : Measure E, IsProbabilityMeasure ρ ∧
+      ∀ M ∈ 𝓜, ENNReal.ofReal (1 - g) ≤ ρ (cthickening ε₁ M)ᶜ := by
   obtain ⟨M₀, hM₀, x₀, hx₀⟩ := hne
-  have hδ1 : 0 < 1 - δ := by linarith
-  have hg1 : g ≤ 1 := by linarith
   have hρ : 0 ≤ r + ε₁ := add_nonneg hr hε₁
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   -- A ball so large that `N` balls of radius `r + ε₁` hold at most `g` of its uniform mass.
@@ -574,20 +554,19 @@ theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : S
       field_simp
     linarith
   have hratio1 : (r + ε₁) / R ≤ 1 := by
-    rw [div_le_one hRpos, hR]
-    have h1 : r + ε₁ ≤ N * (r + ε₁) / g + 1 := by
-      rcases Nat.eq_zero_or_pos N with h0 | hpos
-      · -- with no balls the class has only the empty set, which has no point
-        exfalso
-        obtain ⟨c, hc⟩ := h𝓜 hM₀
-        subst h0
-        simpa using hc hx₀
-      · have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hpos
-        have h2 : r + ε₁ ≤ N * (r + ε₁) / g := by
-          rw [le_div_iff₀ hg]
-          nlinarith
-        linarith
-    exact h1
+    rw [div_le_one hRpos]
+    rcases Nat.eq_zero_or_pos N with h0 | hpos
+    · -- with no balls the class has only the empty set, which has no point
+      exfalso
+      obtain ⟨c, hc⟩ := h𝓜 hM₀
+      subst h0
+      simpa using hc hx₀
+    · have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hpos
+      have h2 : r + ε₁ ≤ N * (r + ε₁) / g := by
+        rw [le_div_iff₀ hg]
+        nlinarith
+      rw [hR]
+      linarith
   have hNb : (N : ℝ≥0∞) * ENNReal.ofReal (((r + ε₁) / R) ^ Module.finrank ℝ E) ≤
       ENNReal.ofReal g := by
     have hreal : (N : ℝ) * ((r + ε₁) / R) ^ Module.finrank ℝ E ≤ g := by
@@ -602,16 +581,44 @@ theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : S
         = ENNReal.ofReal (N * ((r + ε₁) / R) ^ Module.finrank ℝ E) := by
           rw [ENNReal.ofReal_mul (Nat.cast_nonneg N), ENNReal.ofReal_natCast]
       _ ≤ ENNReal.ofReal g := ENNReal.ofReal_le_ofReal hreal
-  set ρ : Measure E := uniformBall vol R with hρdef
-  -- every member of `𝓜` leaves at least `1 - g` of the uniform mass farther than `ε₁` away
-  have hρfar : ∀ M ∈ 𝓜, ENNReal.ofReal (1 - g) ≤ ρ (cthickening ε₁ M)ᶜ := by
-    intro M hM
-    have h1 : ρ (cthickening ε₁ M) ≤ ENNReal.ofReal g :=
-      (measure_cthickening_le_of_ball_le (h𝓜 hM) hr hε₁
-        fun x => uniformBall_closedBall_le vol hRpos hρ x).trans hNb
-    have hmeas : MeasurableSet (cthickening ε₁ M) := isClosed_cthickening.measurableSet
-    rw [prob_compl_eq_one_sub hmeas, ENNReal.ofReal_sub _ hg.le, ENNReal.ofReal_one]
-    exact tsub_le_tsub_left h1 1
+  refine ⟨uniformBall vol R, inferInstance, fun M hM => ?_⟩
+  have h1 : uniformBall vol R (cthickening ε₁ M) ≤ ENNReal.ofReal g :=
+    (measure_cthickening_le_of_ball_le (h𝓜 hM) hr hε₁
+      fun x => uniformBall_closedBall_le vol hRpos hρ x).trans hNb
+  have hmeas : MeasurableSet (cthickening ε₁ M) := isClosed_cthickening.measurableSet
+  rw [prob_compl_eq_one_sub hmeas, ENNReal.ofReal_sub _ hg.le, ENNReal.ofReal_one]
+  exact tsub_le_tsub_left h1 1
+
+/-- **No test confirms the hypothesis exactly, whatever stray mass is allowed.** Let `𝓜` be a
+class of sets, each covered by `N` balls of radius `r`, with a nonempty member. Suppose a test on
+`n`-samples, with acceptance set `A`,
+
+* accepts with probability at least `1 - α` every distribution that satisfies the hypothesis for
+  `𝓜` at distance `ε₀` with stray mass `δ`, and
+* accepts with probability at most `β` every distribution that leaves mass at least `δ + g`
+  farther than `ε₁` from every member of `𝓜`.
+
+Then `n ≥ (1 - δ - 2 * g) / (2 * g) * log ((1 - α) / β)`. As the extra margin `g` goes to zero the
+bound grows without limit.
+
+The proof takes a distribution `μ₀` on the edge of the hypothesis: a point of a member of `𝓜`
+with mass `1 - δ`, and mass `δ` spread over a ball so large that the members of `𝓜` catch almost
+none of it (`exists_spread`). Moving a further `2 * g` of the mass from the point to the large ball gives a
+distribution `ν` that fails by the margin `δ + g`, and a sample tells `ν` from `μ₀` only if it
+contains one of the moved draws (`sample_size_ge`). -/
+theorem no_confirmation_stray (vol : Measure E) [vol.IsAddHaarMeasure] {𝓜 : Set (Set E)} (N : ℕ)
+    {r ε₀ ε₁ δ g α β : ℝ} (h𝓜 : 𝓜 ⊆ coveredSets N r) (hne : ∃ M ∈ 𝓜, M.Nonempty)
+    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g) (hδg : δ + 2 * g < 1) (hα : α < 1)
+    (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis 𝓜 μ ε₀ δ →
+      1 - α ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν →
+      (∀ M ∈ 𝓜, ENNReal.ofReal (δ + g) ≤ ν (cthickening ε₁ M)ᶜ) → (iid ν n).real A ≤ β) :
+    (1 - δ - 2 * g) / (2 * g) * Real.log ((1 - α) / β) ≤ n := by
+  have hδ1 : 0 < 1 - δ := by linarith
+  have hg1 : g ≤ 1 := by linarith
+  obtain ⟨ρ, hρprob, hρfar⟩ := exists_spread vol N h𝓜 hne hr hε₁ hg hg1
+  obtain ⟨M₀, hM₀, x₀, hx₀⟩ := hne
   -- the distribution on the edge of the hypothesis
   set μ₀ : Measure E := mix δ (Measure.dirac x₀) ρ with hμ₀
   have hμ₀prob : IsProbabilityMeasure μ₀ := mix_isProbabilityMeasure hδ (by linarith) _ _
