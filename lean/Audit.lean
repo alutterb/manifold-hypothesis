@@ -92,6 +92,7 @@ open ManifoldHypothesis
 #print axioms not_hypothesis_graphCurves_zero
 #print axioms not_hypothesis_graphCurves_dist_zero
 #print axioms conv_absolutelyContinuous_vol
+#print axioms not_onSet_isSubmanifold_of_noise
 #print axioms not_onSet_of_noise
 
 -- A bounded class with a tolerance.

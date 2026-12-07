@@ -289,6 +289,17 @@ theorem conv_absolutelyContinuous_vol (vol : Measure E) [vol.IsAddHaarMeasure] (
     (μ.prod ν).map (fun p : E × E => p.1 + p.2) ≪ vol :=
   Measure.conv_absolutelyContinuous (μ := μ) hν
 
+/-- **Noisy data are on no submanifold of lower dimension.** Draw a point from a probability
+distribution `μ` and add independent noise drawn from a probability distribution `ν` that has a
+density. The law of the sum does not sit on any submanifold of dimension below that of the space
+whose charts have a continuous derivative. -/
+theorem not_onSet_isSubmanifold_of_noise (vol : Measure E) [vol.IsAddHaarMeasure] (μ : Measure E)
+    [IsProbabilityMeasure μ] {ν : Measure E} [IsProbabilityMeasure ν] (hν : ν ≪ vol)
+    {k : WithTop ℕ∞} {d : ℕ} {M : Set E} (hM : IsSubmanifold k d M) (hk : k ≠ 0)
+    (hd : d < Module.finrank ℝ E) :
+    ¬ OnSet ((μ.prod ν).map (fun p : E × E => p.1 + p.2)) M :=
+  not_onSet_of_isSubmanifold vol (conv_absolutelyContinuous_vol vol μ hν) hM hk hd
+
 variable {ι : Type*} [Countable ι] {G : ι → Type*} [∀ i, NormedAddCommGroup (G i)]
   [∀ i, NormedSpace ℝ (G i)] [∀ i, FiniteDimensional ℝ (G i)]
 
