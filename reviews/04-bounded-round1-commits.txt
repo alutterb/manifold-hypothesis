@@ -1,0 +1,27 @@
+90f0089  2026-12-07 01:06 UTC  Initial commit
+8246ada  2026-12-07 01:18 UTC  Record predictions before any search or proof
+6b50087  2026-12-07 01:57 UTC  Prove the mathematics in Lean before any chunk is written
+9a7d369  2026-12-07 03:08 UTC  Check the sources and record the exact words relied on
+f5df9d3  2026-12-07 03:08 UTC  Prove that no test decides the exact reading, and three bridging lemmas
+f0f661f  2026-12-07 03:08 UTC  Add the review script and the reviewer's instructions
+07734aa  2026-12-07 03:15 UTC  State both sample bounds for one class of alternatives; check the worked numbers in Lean
+1298e5d  2026-12-07 03:18 UTC  Show that a chart straightens the curve; quote the published definition of a submanifold
+8623486  2026-12-07 03:22 UTC  Add the lower bound for any class covered by balls; describe the loop in the README
+9815a6f  2026-12-07 03:56 UTC  Prove the chart step, a test that allows stray mass, and its lower bound; correct two ledger notes
+a237569  2026-12-07 04:01 UTC  Pair quotation marks line by line in the quote checker; reword one ledger note
+6c659d1  2026-12-07 04:15 UTC  Plan as sent to review round 1, with the review: score 80
+45dd920  2026-12-07 04:15 UTC  Plan as sent to review round 2, with the review: score 91, passes
+b9e621d  2026-12-07 04:18 UTC  Prove three more results after the plan passed review
+085ecf5  2026-12-07 04:19 UTC  Plan: apply the qualifications of review round 2; record the first milestone
+55fbe26  2026-12-07 04:22 UTC  Chunk 01 (terms) as sent to review round 1
+22b48f1  2026-12-07 04:32 UTC  Review of chunk 01 (terms), round 1: score 91, passes
+a4b1a39  2026-12-07 04:38 UTC  Prove a sharper lower bound with stray mass, and three facts about curves
+a540b55  2026-12-07 04:38 UTC  Chunk 01: apply the qualifications of review round 1; record the milestone
+405003e  2026-12-07 04:40 UTC  Chunk 02 (unbounded) as sent to review round 1
+62d3cf7  2026-12-07 04:48 UTC  Review of chunk 02 (unbounded), round 1: score 93, passes
+d4f437f  2026-12-07 04:49 UTC  Add a worked example of the tolerant test for the close job; correct one ledger note
+2faea92  2026-12-07 04:49 UTC  Chunk 02: apply the qualifications of review round 1; record the milestone
+4811ae5  2026-12-07 04:50 UTC  Chunk 03 (exact) as sent to review round 1
+088349e  2026-12-07 05:02 UTC  Review of chunk 03 (exact), round 1: score 92, passes
+381dd11  2026-12-07 05:03 UTC  Chunk 03: apply the qualifications of review round 1; record the milestone
+7d545d7  2026-12-07 05:03 UTC  Chunk 04 (bounded) as sent to review round 1

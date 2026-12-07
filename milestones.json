@@ -1,0 +1,90 @@
+[
+  {
+    "date": "2026-12-07",
+    "title": "Plan accepted",
+    "summary": "The manifold hypothesis says that real data lie on or near a low-dimensional curved surface. The plan is to show that with nothing bounded about the surface this is true of every finite sample, so it says nothing, and that with a bound a test can tell data that fit it from data that miss it by a margin, with every proof checked by computer.",
+    "chunk": "chunks/00-plan.md",
+    "review": "reviews/00-plan-round2.md",
+    "rounds": 2
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Terms defined",
+    "summary": "The hypothesis leaves three things open: whether it is about the points in hand or the source they were drawn from, what counts as near, and which surfaces are allowed. This step fixes each of them in two ways and writes all the definitions in a form a computer checks, so that every later result has an exact meaning.",
+    "chunk": "chunks/01-terms.md",
+    "review": "reviews/01-terms-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "With nothing bounded, every dataset fits",
+    "summary": "With no limit on the surface, every finite set of data points lies exactly on a smooth curve that never crosses itself. Every way of drawing data at random also puts all but any chosen sliver of its weight within any chosen distance of such a curve, so this version of the hypothesis is true of all data and cannot tell one dataset from another.",
+    "chunk": "chunks/02-unbounded.md",
+    "review": "reviews/02-unbounded-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Exactly on a surface: settled by noise, not by a sample",
+    "summary": "Read strictly, as data lying exactly on a lower-dimensional surface, the hypothesis is false as soon as the measurements carry any independent, smoothly spread noise, however small, and true whenever the data take finitely many values. No test on a sample can tell the difference, because one that rarely objects when the strict reading is true rarely objects to anything, and none can confirm it.",
+    "chunk": "chunks/03-exact.md",
+    "review": "reviews/03-exact-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "A limit on the surface gives the claim content",
+    "summary": "Once the surface is limited, here to what a fixed number of small balls can cover, the hypothesis becomes a claim that some data pass and some fail. More sample points far apart than there are balls cannot all be near such a surface, and in sixteen dimensions a million small balls hold at most a tenth of a bell-curve distribution.",
+    "chunk": "chunks/04-bounded.md",
+    "review": "reviews/04-bounded-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "A sample can refute the limited version",
+    "summary": "For the limited version, a simple test asks whether the allowed number of small balls can cover the sample, and we prove how many samples it needs to catch data that miss the hypothesis by a margin. With 100 balls, 20,000 samples are enough when a twentieth of the data lie far from every such surface, whatever the dimension of the data.",
+    "chunk": "chunks/05-testing.md",
+    "review": "reviews/05-testing-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "No test can do without a margin",
+    "summary": "No test on a sample can confirm the limited hypothesis exactly, because telling data that satisfy it from data that barely miss it takes more samples the closer the two are, without limit. When some data may stray, we prove a minimum that grows with the square of that closeness, and our own tests still use far more samples than it requires.",
+    "chunk": "chunks/06-limits.md",
+    "review": "reviews/06-limits-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "The same holds for closed surfaces of any dimension",
+    "summary": "The first results used a curve, which a reader might not accept as the kind of surface the hypothesis means. They now hold for surfaces that close up like a sphere, of any dimension below that of the data, since every finite set of points lies on one made by bending a round sphere, and so asking for such a surface adds nothing a sample can check.",
+    "chunk": "chunks/07-compact.md",
+    "review": "reviews/07-compact-round1.md",
+    "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Attempts to break the claims, and where they stop",
+    "summary": "A reviewer found that our minimum sample sizes had been proved by imagining data far from where real data lie, so we proved them again for data kept inside a ball, fully in some cases and partly in others. The write-up lists each correction and says where the claims stop, namely that for surfaces of limited area and bending they rest on a published result we did not re-check.",
+    "chunk": "chunks/08-breaks.md",
+    "review": "reviews/08-breaks-round2.md",
+    "rounds": 2
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Predictions, decisions and who did what",
+    "summary": "Seventeen predictions were written down before any proof was tried, and the record shows that the ten about mathematics held and that one part of the answer we expected was wrong. The reviewer showed that one of our new forecasts was already false, so we proved the counterexample and restated the forecast, and the section says plainly that no person has yet checked the claims.",
+    "chunk": "chunks/09-frame.md",
+    "review": "reviews/09-frame-round2.md",
+    "rounds": 2
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Write-up accepted",
+    "summary": "The full write-up passed review with a score of 91, after nine sections that each passed on their own. Its headline is that the manifold hypothesis says nothing a sample can check until the surface is limited in size and bending, and that with such a limit a sample can refute it, at a cost in samples that we state.",
+    "chunk": "paper.md",
+    "review": "reviews/paper-round1.md",
+    "rounds": 1
+  }
+]
