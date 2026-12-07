@@ -5,6 +5,7 @@ public import ManifoldHypothesis.Tolerant
 public import ManifoldHypothesis.ClassSize
 public import ManifoldHypothesis.SecondMoment
 public import ManifoldHypothesis.Confined
+public import ManifoldHypothesis.Collision
 
 /-!
 # Worked numbers
@@ -49,6 +50,10 @@ that Lean checks the arithmetic as well.
     balls and a test that is promised nothing, the jobs of items 2, 4 and 8 need at least 56, 14
     and 6,015 samples. The floors 27, 5 and 1,632 of items 3, 5 and 8 hold for a class inside the
     covered class as well.
+14. `collision_test_example` and `collision_test_example_large`: the test that rejects a sample
+    when no two of its points are within `2 * r` of each other meets the two conditions of item 7
+    with 25 samples for a hundred balls and with 246 for ten thousand, where item 7 gives the
+    floors 10 and 95.
 -/
 
 @[expose] public section
@@ -566,5 +571,52 @@ theorem no_confirmation_stray_orthonormal_example [FiniteDimensional ℝ F]
   exact six_thousand_fifteen_le h
 
 end Euclidean
+
+section Collision
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+/-- `log 20 ≤ 3`, because `e ^ 3 > 20`. -/
+theorem log_twenty_le : Real.log 20 ≤ 3 := by
+  rw [Real.log_le_iff_le_exp (by norm_num)]
+  have h1 : Real.exp 3 = Real.exp 1 ^ 3 := by
+    rw [← Real.exp_nat_mul]
+    norm_num
+  rw [h1]
+  have h2 := Real.exp_one_gt_d9
+  calc (20 : ℝ) ≤ 2.7182818283 ^ 3 := by norm_num
+    _ ≤ Real.exp 1 ^ 3 := by gcongr
+
+/-- **A worked case.** With 100 balls and error rates of 1/20, 25 samples are enough for the two
+conditions of `sq_ge_of_covered`, which needs at least 10 (`sq_ge_of_covered_example`). -/
+theorem collision_test_example [Nontrivial E] {r : ℝ} (hr : 0 ≤ r) :
+    (∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis (coveredSets 100 r) μ 0 0 →
+        (iid μ 25).real (collisionReject r 25) ≤ 1 / 20) ∧
+      ∃ ν : Measure E, IsProbabilityMeasure ν ∧
+        1 - 1 / 20 ≤ (iid ν 25).real (collisionReject r 25) := by
+  refine collision_test_of_sample_size (N := 100) (n := 25) (by norm_num) hr (by norm_num)
+    (by norm_num) ?_
+  have h := log_twenty_le
+  have e : (1 : ℝ) / (1 / 20) = 20 := by norm_num
+  rw [e]
+  push_cast
+  linarith
+
+/-- **A larger worked case.** With 10,000 balls and error rates of 1/20, 246 samples are enough
+for the two conditions of `sq_ge_of_covered`, which needs at least 95. -/
+theorem collision_test_example_large [Nontrivial E] {r : ℝ} (hr : 0 ≤ r) :
+    (∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis (coveredSets 10000 r) μ 0 0 →
+        (iid μ 246).real (collisionReject r 246) ≤ 1 / 20) ∧
+      ∃ ν : Measure E, IsProbabilityMeasure ν ∧
+        1 - 1 / 20 ≤ (iid ν 246).real (collisionReject r 246) := by
+  refine collision_test_of_sample_size (N := 10000) (n := 246) (by norm_num) hr (by norm_num)
+    (by norm_num) ?_
+  have h := log_twenty_le
+  have e : (1 : ℝ) / (1 / 20) = 20 := by norm_num
+  rw [e]
+  push_cast
+  linarith
+
+end Collision
 
 end ManifoldHypothesis

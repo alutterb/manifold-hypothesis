@@ -226,3 +226,17 @@ open ManifoldHypothesis
 #print axioms no_confirmation_whole_space_example
 #print axioms no_confirmation_stray_whole_space_example_wide
 #print axioms no_confirmation_stray_whole_space_example
+
+-- About `√N` samples are enough for the two conditions on the size of the class.
+#print axioms esymm_le_choose_mul_pow
+#print axioms sum_powersetCard_prod_le
+#print axioms descFactorial_div_pow_le_exp
+#print axioms measurableSet_collisionReject
+#print axioms iid_collisionReject_le
+#print axioms collision_reject_le
+#print axioms iid_uniform_injective_ge
+#print axioms iid_empirical_collisionReject_ge
+#print axioms exists_iid_collisionReject_ge
+#print axioms collision_test_of_sample_size
+#print axioms collision_test_example
+#print axioms collision_test_example_large
