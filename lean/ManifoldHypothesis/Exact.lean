@@ -15,16 +15,19 @@ on a ball, and anything observed through noise that has a density are of this ki
    countable union of such images. The pieces may have different dimensions.
 3. `not_onSet_iUnion_image`: so no probability distribution with a density sits on such a union.
 4. `measure_eq_zero_of_locallyLowerDim` and `not_onSet_of_locallyLowerDim`: the same for a set
-   given the way a submanifold is given, by a chart around each point (`LocallyLowerDim`).
-5. `conv_absolutelyContinuous_vol` and `not_onSet_of_noise`: adding independent noise that has a
+   that is, near each of its points, contained in such an image (`LocallyLowerDim`).
+5. `IsSubmanifold.locallyLowerDim` and `not_onSet_of_isSubmanifold`: a submanifold given by
+   charts (`IsSubmanifold`, the definition of Fefferman, Mitter and Narayanan) of dimension below
+   that of the space is such a set, so no probability distribution with a density sits on one.
+   `not_onSet_graphCurve` and `not_hypothesis_graphCurves_zero` say this for the curves of the
+   unbounded class, in dimension two or more.
+6. `conv_absolutelyContinuous_vol` and `not_onSet_of_noise`: adding independent noise that has a
    density, however small, gives a distribution with a density. Data on a manifold, measured with
    such noise, are no longer on any manifold of lower dimension.
 
-The Lean statements are about unions of differentiable images and about sets that are locally
-such images. That a submanifold of dimension below that of the surrounding space, with or without
-boundary, is locally such an image is how a submanifold is defined: near each point it is the
-image of a piece of a lower-dimensional space under the inverse of a chart. That last step is
-not written in Lean, because Mathlib has no definition of a submanifold of `ℝ^D` to state it for.
+`LocallyLowerDim` asks less than a submanifold does. It also holds for a manifold with boundary
+or with corners, since near each of its points such a set is still the image of a piece of a
+lower-dimensional space under the inverse of a chart. That remark is not written in Lean.
 -/
 
 @[expose] public section
@@ -172,6 +175,65 @@ theorem not_onSet_of_locallyLowerDim (vol : Measure E) [vol.IsAddHaarMeasure] {�
       _ ≤ μ M + μ Mᶜ := measure_univ_le_add_compl _
       _ = 0 := by rw [h0, h, add_zero]
   exact absurd h1 (by simp)
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- **A submanifold of lower dimension is locally a differentiable image of a lower-dimensional
+space.** Near each point, the inverse of the chart carries a piece of a `d`-dimensional affine
+subspace onto the submanifold. -/
+theorem IsSubmanifold.locallyLowerDim {k : WithTop ℕ∞} {d : ℕ} {M : Set E}
+    (h : IsSubmanifold k d M) (hk : k ≠ 0) (hd : d < Module.finrank ℝ E) :
+    LocallyLowerDim M := by
+  intro p hp
+  obtain ⟨U, φ, ψ, A, hU, hpU, -, hψ, hψφ, hA, hMA⟩ := h.2 p hp
+  refine ⟨U, hU, hpU, d, hd, ?_⟩
+  -- coordinates on the direction of `A`
+  have hfin : Module.finrank ℝ (Fin d → ℝ) = Module.finrank ℝ A.direction := by simp [hA]
+  let e : (Fin d → ℝ) ≃ₗ[ℝ] A.direction := LinearEquiv.ofFinrankEq _ _ hfin
+  let a : (Fin d → ℝ) →L[ℝ] E :=
+    LinearMap.toContinuousLinearMap (A.direction.subtype ∘ₗ e.toLinearMap)
+  have ha : ∀ v, a v = (e v : E) := fun v => rfl
+  have hφp : φ p ∈ A := by
+    have h1 : φ p ∈ φ '' (M ∩ U) := mem_image_of_mem φ ⟨hp, hpU⟩
+    rw [hMA] at h1
+    exact h1.1
+  refine ⟨fun v => ψ (φ p + a v), {v | φ p + a v ∈ φ '' U}, ?_, ?_⟩
+  · have h1 : DifferentiableOn ℝ (fun v : Fin d → ℝ => φ p + a v) {v | φ p + a v ∈ φ '' U} :=
+      ((differentiable_const _).add a.differentiable).differentiableOn
+    exact (hψ.differentiableOn hk).comp h1 fun v hv => hv
+  · rintro x ⟨hxM, hxU⟩
+    have hφx : φ x ∈ (A : Set E) ∩ φ '' U := by
+      rw [← hMA]
+      exact mem_image_of_mem φ ⟨hxM, hxU⟩
+    have hdir : φ x - φ p ∈ A.direction := AffineSubspace.vsub_mem_direction hφx.1 hφp
+    have hval : φ p + a (e.symm ⟨φ x - φ p, hdir⟩) = φ x := by
+      rw [ha, LinearEquiv.apply_symm_apply]
+      simp
+    exact ⟨e.symm ⟨φ x - φ p, hdir⟩, by simpa [hval] using hφx.2, by simp [hval, hψφ x hxU]⟩
+
+/-- **The exact reading fails for every distribution with a density, for submanifolds.** A
+probability distribution that gives mass zero to sets of volume zero does not sit on any
+submanifold whose dimension is below that of the space. -/
+theorem not_onSet_of_isSubmanifold (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Measure E}
+    [IsProbabilityMeasure μ] (hμ : μ ≪ vol) {k : WithTop ℕ∞} {d : ℕ} {M : Set E}
+    (hM : IsSubmanifold k d M) (hk : k ≠ 0) (hd : d < Module.finrank ℝ E) : ¬ OnSet μ M :=
+  not_onSet_of_locallyLowerDim vol hμ (hM.locallyLowerDim hk hd)
+
+/-- **In dimension two or more, no distribution with a density sits on a graph curve.** -/
+theorem not_onSet_graphCurve (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Measure E}
+    [IsProbabilityMeasure μ] (hμ : μ ≪ vol) (hD : 2 ≤ Module.finrank ℝ E) {γ : ℝ → E}
+    (hγ : IsGraphCurve γ) : ¬ OnSet μ (range γ) :=
+  not_onSet_of_isSubmanifold vol hμ hγ.isSubmanifold (by simp) (by omega)
+
+/-- **The exact reading with nothing bounded fails for every distribution with a density.** In
+dimension two or more, a probability distribution that gives mass zero to sets of volume zero
+does not satisfy the hypothesis for the class of graph curves at distance `0` with stray mass
+`0`. -/
+theorem not_hypothesis_graphCurves_zero (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Measure E}
+    [IsProbabilityMeasure μ] (hμ : μ ≪ vol) (hD : 2 ≤ Module.finrank ℝ E) :
+    ¬ Hypothesis graphCurves μ 0 0 := by
+  rintro ⟨M, ⟨γ, hγ, rfl⟩, hnear⟩
+  exact not_onSet_graphCurve vol hμ hD hγ
+    ((nearSet_zero_zero_iff hγ.isClosedEmbedding.isClosed_range).1 hnear)
 
 end Charts
 

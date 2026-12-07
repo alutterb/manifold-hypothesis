@@ -62,12 +62,15 @@ open ManifoldHypothesis
 #print axioms IsGraphCurve.isClosedEmbedding
 #print axioms IsGraphCurve.deriv_ne_zero
 #print axioms IsGraphCurve.exists_straightening
+#print axioms IsGraphCurve.isSubmanifold
 
 -- With nothing bounded, the hypothesis holds for everything.
 #print axioms exists_graphCurve_through_finite
 #print axioms exists_affineSubspace_through
 #print axioms exists_graphCurve_near_measure
 #print axioms hypothesis_graphCurves
+#print axioms hypothesis_graphCurves_of_compact
+#print axioms onSet_graphCurve_of_finite
 #print axioms length_ge_of_near_separated
 #print axioms card_sub_one_mul_le_of_length_le
 
@@ -78,6 +81,10 @@ open ManifoldHypothesis
 #print axioms not_onSet_iUnion_image
 #print axioms measure_eq_zero_of_locallyLowerDim
 #print axioms not_onSet_of_locallyLowerDim
+#print axioms IsSubmanifold.locallyLowerDim
+#print axioms not_onSet_of_isSubmanifold
+#print axioms not_onSet_graphCurve
+#print axioms not_hypothesis_graphCurves_zero
 #print axioms conv_absolutelyContinuous_vol
 #print axioms not_onSet_of_noise
 
@@ -130,3 +137,19 @@ open ManifoldHypothesis
 #print axioms stdGaussian_sixteen_not_hypothesis
 #print axioms covering_test_example
 #print axioms no_confirmation_example
+
+-- Testing when some of the mass may stray.
+#print axioms pi_count_ge_le
+#print axioms tolerantAccept_zero
+#print axioms iid_tolerantAccept_le
+#print axioms iid_tolerantAccept_compl_le
+#print axioms tolerant_test_accepts
+#print axioms tolerant_test_rejects
+#print axioms tolerant_test_accepts_of_sample_size
+#print axioms tolerant_test_rejects_of_sample_size
+#print axioms no_confirmation_stray
+#print axioms no_confirmation_stray_covered
+#print axioms tolerant_test_example
+#print axioms no_confirmation_stray_example_wide
+#print axioms no_confirmation_stray_example
+#print axioms uniformBall_covered_not_submanifold

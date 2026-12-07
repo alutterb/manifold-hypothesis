@@ -19,6 +19,9 @@ cover it (`coverAccept`).
 3. `covering_test_rejects_of_sample_size`: that is at most `β` once
    `n - N ≥ (N * log n + log (1 / β)) / η`. The surrounding dimension does not appear.
 
+This test is for the reading with no stray mass. `Tolerant.lean` has the test that lets part of
+the sample stray, for the reading in which a fraction `δ` of the mass may lie far from the set.
+
 **What no test can do.**
 
 4. `iid_real_ge`: if `ν` gives every set at least `1 - η` times the mass `μ` gives it, then every

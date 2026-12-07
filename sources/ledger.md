@@ -41,11 +41,13 @@ Charles Fefferman, Sanjoy Mitter, Hariharan Narayanan. *Testing the manifold hyp
 
 Read from the page (page 6 of the PDF). The two cases are: (1) there exists M in G(d, CV, τ/C) such that L(M, P) ≤ Cε; (2) there exists no M in G(d, V/C, Cτ) such that L(M, P) ≤ ε/C. The number of data points is given as n := (N_p ln⁴(N_p/ε) + ln δ⁻¹)/ε², where N_p := V(1/τ^d + 1/(ε^{d/2} τ^{d/2})).
 
-Read from the page (page 11 of the PDF, proof of Corollary 6). The sentence quoted above ends with the count CV(1/τ^d + 1/r^d), and the proof concludes that the number of net points is at most V/(c′ r^d) for all r in (0, τ].
+Read from the page (page 11 of the PDF, proof of Corollary 6). The sentence quoted above ends with the count CV(1/τ^d + 1/r^d), and the proof concludes that the number of net points is at most V/(c′ r^d) for all r in (0, τ]. The corollary itself states the same count for nets of radius √(τr), written CV(1/τ^d + 1/(τr)^(d/2)).
+
+The sentence about bounds that are linear in the dimension d comes from Section 4.1 of the paper, on fitting k affine subspaces of dimension d. It is not about the manifold class, and it calls the bounds for fitting manifolds exponential in d.
 
 In the definition of a submanifold, the text conversion separates the letter C from its exponent, and the source itself writes both r and k for the number of derivatives. B_H is the unit ball of the Hilbert space H.
 
-Used for: the one published test with a guarantee that we build on. Its definition of a submanifold is a closed set that a chart straightens near each point. Its class is bounded (dimension, volume, reach), its notion of nearness is mean squared distance, its answer is a choice between two cases that do not meet, and its sample count does not involve the ambient dimension. Its Corollary 6 is the bridge from manifolds of bounded volume and reach to sets covered by a known number of balls. We cite that corollary and do not prove it in Lean.
+Used for: the one published test with a guarantee that we build on. Its definition of a submanifold is a closed set that a chart straightens near each point. Its class is bounded (dimension, volume, reach), its notion of nearness is mean squared distance, its answer is a choice between two cases of which at least one holds and both may, and its sample count does not involve the ambient dimension. Its Corollary 6 is the bridge from manifolds of bounded volume and reach to sets covered by a known number of balls. We cite that corollary and do not prove it in Lean.
 
 ### [NM10]
 Hariharan Narayanan, Sanjoy Mitter. *Sample complexity of testing the manifold hypothesis.* Advances in Neural Information Processing Systems 23 (NIPS 2010). https://papers.nips.cc/paper_files/paper/2010/hash/8a1e808b55fde9455cb3d8857ed88389-Abstract.html

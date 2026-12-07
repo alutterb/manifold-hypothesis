@@ -247,6 +247,43 @@ theorem IsGraphCurve.exists_straightening {γ : ℝ → E} (h : IsGraphCurve γ)
       have h4 : x - γ (ℓ x) = 0 := by simpa using h3
       exact (sub_eq_zero.1 h4).symm
 
+/-- A submanifold of dimension `d` with `k` continuous derivatives, given by charts. `M` is a
+closed set, and every point of `M` has a chart that straightens `M`: a map `φ` on an open set `U`
+around the point, with an inverse `ψ`, both with `k` continuous derivatives, such that `φ` carries
+`M ∩ U` onto the part of a `d`-dimensional affine subspace `A` that lies in `φ '' U`.
+
+This is Definition 3 of Fefferman, Mitter and Narayanan, *Testing the manifold hypothesis*, with
+the word "chart" spelled out as a map that has an inverse of the same smoothness. -/
+def IsSubmanifold (k : WithTop ℕ∞) (d : ℕ) (M : Set E) : Prop :=
+  IsClosed M ∧ ∀ p ∈ M, ∃ (U : Set E) (φ ψ : E → E) (A : AffineSubspace ℝ E),
+    IsOpen U ∧ p ∈ U ∧ ContDiffOn ℝ k φ U ∧ ContDiffOn ℝ k ψ (φ '' U) ∧ (∀ x ∈ U, ψ (φ x) = x) ∧
+      Module.finrank ℝ A.direction = d ∧ φ '' (M ∩ U) = (A : Set E) ∩ φ '' U
+
+open scoped ContDiff in
+/-- **The image of a graph curve is a one-dimensional submanifold**, real-analytic, in the sense
+of `IsSubmanifold`. One chart serves for every point: the change of coordinates of
+`IsGraphCurve.exists_straightening`, defined on the whole space. -/
+theorem IsGraphCurve.isSubmanifold {γ : ℝ → E} (h : IsGraphCurve γ) :
+    IsSubmanifold ω 1 (range γ) := by
+  obtain ⟨u, φ, ψ, hu, hφ, hψ, hψφ, hφψ, hrange⟩ := h.exists_straightening
+  refine ⟨h.isClosedEmbedding.isClosed_range, fun p _ =>
+    ⟨univ, φ, ψ, (Submodule.span ℝ {u}).toAffineSubspace, isOpen_univ, mem_univ p,
+      hφ.contDiffOn, hψ.contDiffOn, fun x _ => hψφ x, ?_, ?_⟩⟩
+  · rw [Submodule.toAffineSubspace_direction]
+    exact finrank_span_singleton hu
+  · have hsurj : φ '' univ = univ :=
+      image_univ_of_surjective fun y => ⟨ψ y, hφψ y⟩
+    rw [inter_univ, hsurj, inter_univ]
+    ext y
+    simp only [mem_image, SetLike.mem_coe, Submodule.mem_toAffineSubspace,
+      Submodule.mem_span_singleton]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      obtain ⟨t, ht⟩ := (hrange x).1 hx
+      exact ⟨t, ht.symm⟩
+    · rintro ⟨t, ht⟩
+      exact ⟨ψ y, (hrange (ψ y)).2 ⟨t, by rw [hφψ, ht]⟩, hφψ y⟩
+
 end Curve
 
 end ManifoldHypothesis

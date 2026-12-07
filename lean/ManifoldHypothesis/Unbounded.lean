@@ -13,7 +13,9 @@ Four facts, each about a class of sets with no limit on size or bending.
    dimension at most `n`. So a class of flat pieces of dimension `n` or more also contains every
    sample of `n + 1` points, with no bending at all.
 3. `hypothesis_graphCurves`: every finite measure, for every distance `ε > 0` and every stray mass
-   `δ > 0`, has all but `δ` of its mass within `ε` of such a curve.
+   `δ > 0`, has all but `δ` of its mass within `ε` of such a curve. When the mass sits on a
+   compact set no stray mass is needed (`hypothesis_graphCurves_of_compact`), and when it sits on
+   a finite set the distance can be zero as well (`onSet_graphCurve_of_finite`).
 4. `length_ge_of_near_separated`: what the fit costs. A curve that comes within `ε` of each of
    `m + 1` points, any two of them at least `s` apart, has length at least `m * (s - 2 * ε)`.
    So a bound on length is enough to make the hypothesis fail for some samples.
@@ -156,6 +158,30 @@ theorem hypothesis_graphCurves (μ : Measure E) [IsFiniteMeasure μ] {ε δ : �
     exists_graphCurve_near_measure μ hε (ENNReal.ofReal_pos.2 hδ).ne'
   refine ⟨range γ, ⟨γ, hγ, rfl⟩, ?_⟩
   exact (measure_mono (compl_subset_compl.2 (thickening_subset_cthickening ε _))).trans hμ
+
+omit [BorelSpace E] in
+/-- **For bounded data no stray mass is needed.** If all of the mass of `μ` sits on a compact set,
+then for every `ε > 0` some smooth curve that is a graph over a line has all of the mass within
+`ε` of it. -/
+theorem hypothesis_graphCurves_of_compact (μ : Measure E) {K : Set E} (hK : IsCompact K)
+    (hμ : OnSet μ K) {ε : ℝ} (hε : 0 < ε) : Hypothesis graphCurves μ ε 0 := by
+  obtain ⟨t, -, ht, hKt⟩ := hK.finite_cover_balls hε
+  obtain ⟨γ, hγ, htγ⟩ := exists_graphCurve_through_finite ht
+  refine ⟨range γ, ⟨γ, hγ, rfl⟩, ?_⟩
+  have hsub : K ⊆ cthickening ε (range γ) := by
+    intro x hx
+    obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 (hKt hx)
+    exact thickening_subset_cthickening ε _ (mem_thickening_iff.2 ⟨y, htγ hy, hxy⟩)
+  rw [NearSet, ENNReal.ofReal_zero]
+  exact (measure_mono (compl_subset_compl.2 hsub)).trans hμ.le
+
+omit [BorelSpace E] in
+/-- **A distribution with finitely many values sits on a smooth curve.** If all of the mass of `μ`
+sits on a finite set, it sits on the image of a curve that is a graph over a line. -/
+theorem onSet_graphCurve_of_finite (μ : Measure E) {S : Set E} (hS : S.Finite) (hμ : OnSet μ S) :
+    ∃ γ : ℝ → E, IsGraphCurve γ ∧ OnSet μ (range γ) := by
+  obtain ⟨γ, hγ, hSγ⟩ := exists_graphCurve_through_finite hS
+  exact ⟨γ, hγ, measure_mono_null (compl_subset_compl.2 hSγ) hμ⟩
 
 end Measure
 

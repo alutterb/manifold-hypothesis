@@ -204,7 +204,7 @@ theorem stdGaussian_cthickening_le_even {k : ℕ} [NeZero (2 * k)]
   rw [h1, h2, Real.Gamma_nat_eq_factorial]
 
 /-- **A worked case.** In 16 dimensions, any set covered by a million balls of radius `r`, taken
-together with everything within `ε` of it, holds less than a tenth of the mass of the standard
+together with everything within `ε` of it, holds at most a tenth of the mass of the standard
 Gaussian, whenever `r + ε ≤ 1`. -/
 theorem stdGaussian_sixteen {M : Set (EuclideanSpace ℝ (Fin 16))} {r ε : ℝ}
     (hM : CoveredBy M 1000000 r) (hr : 0 ≤ r) (hε : 0 ≤ ε) (hrε : r + ε ≤ 1) :
