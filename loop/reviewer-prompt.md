@@ -35,6 +35,8 @@ The final write-up follows the author's claim-first format, twelve parts in this
 
 The format was written for experimental papers. Here the evidence for a claim is a Lean theorem, the display that carries the headline claim is a table, and reproduction is one build command. Those adaptations are intended. There is no venue and no page limit.
 
+When the file to review is `paper.md`, it is that final write-up. It was assembled from the chunks that passed, `chunks/01-terms.md` to `chunks/09-frame.md`, and edited for flow. Check it as a whole: that the twelve parts are there in order, that they agree with each other, and that it makes no claim that a passed chunk did not make.
+
 ## Standing rules from the author
 
 - "Opus 5.5 shouldn't be too nitpicky." You are Opus 5.5.
