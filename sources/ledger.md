@@ -43,7 +43,7 @@ Read from the page (page 6 of the PDF). The two cases are: (1) there exists M in
 
 Read from the page (page 11 of the PDF, proof of Corollary 6). The sentence quoted above ends with the count CV(1/τ^d + 1/r^d), and the proof concludes that the number of net points is at most V/(c′ r^d) for all r in (0, τ]. The corollary itself states the same count for nets of radius √(τr), written CV(1/τ^d + 1/(τr)^(d/2)).
 
-The sentence about bounds that are linear in the dimension d comes from Section 4.1 of the paper, on fitting k affine subspaces of dimension d. It is not about the manifold class, and it calls the bounds for fitting manifolds exponential in d.
+The sentence about bounds that are linear in the dimension d comes from Section 4.1 of the paper, on fitting k affine subspaces of dimension d. It is not about the manifold class, and it sets those bounds against the ones for fitting manifolds.
 
 In the definition of a submanifold, the text conversion separates the letter C from its exponent, and the source itself writes both r and k for the number of derivatives. B_H is the unit ball of the Hilbert space H.
 
