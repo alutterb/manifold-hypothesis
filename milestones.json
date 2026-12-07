@@ -70,5 +70,13 @@
     "chunk": "chunks/08-breaks.md",
     "review": "reviews/08-breaks-round2.md",
     "rounds": 2
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Predictions, decisions and who did what",
+    "summary": "Seventeen predictions were written down before any proof was tried, and the record shows that the ten about mathematics held and that one part of the answer we expected was wrong. The reviewer showed that one of our new forecasts was already false, so we proved the counterexample and restated the forecast, and the section says plainly that no person has yet checked the claims.",
+    "chunk": "chunks/09-frame.md",
+    "review": "reviews/09-frame-round2.md",
+    "rounds": 2
   }
 ]
