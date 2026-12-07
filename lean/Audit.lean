@@ -1,0 +1,116 @@
+import ManifoldHypothesis
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
+
+/-!
+# Axiom audit
+
+Lean checks every proof when the project is built. This file adds one more check: that no proof
+was left unfinished and no axiom was added. Building it fails unless every declaration in
+`ManifoldHypothesis` depends only on Lean's three standard axioms, `propext`, `Classical.choice`
+and `Quot.sound`. An unfinished proof (`sorry`) would show up here as the axiom `sorryAx`.
+
+The file contains no mathematics. Part 1 runs the check over every declaration. Part 2 prints the
+axioms of each theorem the write-up names, so they appear in the build log.
+-/
+
+open Lean Elab Command
+
+/-- `#assert_standard_axioms` fails unless every declaration in a module named
+`ManifoldHypothesis.*` depends only on `propext`, `Classical.choice` and `Quot.sound`. -/
+elab "#assert_standard_axioms" : command => do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  -- Collect every declaration that comes from a module of this project.
+  let names := env.constants.fold (init := (#[] : Array Name)) fun acc name _ =>
+    match env.getModuleIdxFor? name with
+    | some idx =>
+      if (`ManifoldHypothesis).isPrefixOf env.header.moduleNames[idx.toNat]! then acc.push name
+      else acc
+    | none => acc
+  -- Ask Lean which axioms each one depends on, and keep any that are not allowed.
+  let mut bad : Array MessageData := #[]
+  for name in names do
+    let axioms ← liftCoreM <| collectAxioms name
+    let extra := axioms.filter fun a => !allowed.contains a
+    unless extra.isEmpty do
+      bad := bad.push m!"{name} depends on {extra.toList}"
+  if names.isEmpty then
+    throwError "axiom audit: found no declaration to check"
+  unless bad.isEmpty do
+    throwError "axiom audit failed:\n{MessageData.joinSep bad.toList "\n"}"
+  logInfo m!"axiom audit: {names.size} declarations checked, all depend only on {allowed}"
+
+/-! ### Part 1: every declaration of the project -/
+
+#assert_standard_axioms
+
+/-! ### Part 2: the theorems the write-up names -/
+
+open ManifoldHypothesis
+
+-- The terms.
+#print axioms OnSet.nearSet
+#print axioms Hypothesis.mono
+#print axioms CoveredBy.union
+#print axioms CoveredBy.cthickening
+#print axioms coveredBy_finset
+#print axioms IsGraphCurve.contDiff
+#print axioms IsGraphCurve.injective
+#print axioms IsGraphCurve.isClosedEmbedding
+#print axioms IsGraphCurve.deriv_ne_zero
+
+-- With nothing bounded, the hypothesis holds for everything.
+#print axioms exists_graphCurve_through_finite
+#print axioms exists_affineSubspace_through
+#print axioms exists_graphCurve_near_measure
+#print axioms hypothesis_graphCurves
+#print axioms length_ge_of_near_separated
+#print axioms card_sub_one_mul_le_of_length_le
+
+-- Read exactly, it fails for every distribution with a density.
+#print axioms addHaar_image_eq_zero_of_finrank_lt
+#print axioms measure_iUnion_image_eq_zero
+#print axioms measure_compl_iUnion_image_eq_one
+#print axioms not_onSet_iUnion_image
+#print axioms conv_absolutelyContinuous_vol
+#print axioms not_onSet_of_noise
+
+-- A bounded class with a tolerance.
+#print axioms hypothesis_coveredSets_iff
+#print axioms card_le_of_coveredBy
+#print axioms card_sub_le_card_far
+#print axioms exists_far_of_card_gt
+#print axioms coveredBy_of_card_le
+#print axioms measure_cthickening_le_of_ball_le
+#print axioms not_hypothesis_of_ball_le
+#print axioms measure_cthickening_le_of_density
+#print axioms measure_cthickening_le_of_density'
+#print axioms not_hypothesis_of_density
+
+-- Two distributions that fail it.
+#print axioms uniformBall_isProbabilityMeasure
+#print axioms uniformBall_cthickening_le
+#print axioms uniformBall_closedBall_le
+#print axioms stdGaussian_le
+#print axioms stdGaussian_cthickening_le
+#print axioms stdGaussian_cthickening_le_even
+#print axioms stdGaussian_sixteen
+
+-- Testing from a sample.
+#print axioms iid_forall_mem
+#print axioms iid_exists_forall_mem_le
+#print axioms card_mul_one_sub_pow_le
+#print axioms covering_test_accepts
+#print axioms iid_coverAccept_ge
+#print axioms iid_coverAccept_le
+#print axioms covering_test_rejects
+#print axioms covering_test_rejects_of_sample_size
+#print axioms pow_mul_iid_le
+#print axioms pow_mul_lintegral_iid_le
+#print axioms iid_real_ge
+#print axioms sample_size_ge
+#print axioms mix_far
+#print axioms mix_far_of_density
+#print axioms exists_alternative
+#print axioms no_confirmation

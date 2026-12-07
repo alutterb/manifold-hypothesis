@@ -1,0 +1,180 @@
+module
+
+public import Mathlib
+
+/-!
+# The terms of the manifold hypothesis
+
+"The data lie on or near a low-dimensional manifold" needs three meanings before it can be true or
+false: what the data are, what "on or near" means, and which sets count as the manifold. This file
+fixes them.
+
+* The data are a measure `μ` on a space `E`, for instance a probability distribution on `ℝ^D`.
+  A finite sample is a finite set of points of `E`.
+* `OnSet μ M` is the exact reading: all the mass of `μ` sits on `M`.
+* `NearSet μ M ε δ` is the reading with a tolerance: the points farther than `ε` from `M` carry
+  mass at most `δ`.
+* The manifold is any member of a class `𝓜` of subsets of `E`, and `Hypothesis 𝓜 μ ε δ` says that
+  some member of the class has `μ` near it.
+
+Two classes are used. `graphCurves` is a class with no bound on length or bending: smooth curves
+that are graphs over a line. `coveredSets N r` is a bounded class: every set that `N` closed balls
+of radius `r` cover. Manifolds of bounded volume and bending have such a cover (a published fact
+that is cited in the write-up and not proved here), and so do unions of them, with or without
+boundary. So whatever is proved for every member of `coveredSets N r` holds for them too.
+
+The distance from a point to a set is the infimum of its distances to the points of the set.
+`Metric.cthickening ε M` is Mathlib's name for the set of points at distance at most `ε` from `M`.
+-/
+
+@[expose] public section
+
+open Set Metric MeasureTheory
+open scoped ENNReal
+
+namespace ManifoldHypothesis
+
+section Near
+
+variable {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+
+/-- The exact reading: all the mass of `μ` sits on `M`. -/
+def OnSet (μ : Measure E) (M : Set E) : Prop :=
+  μ Mᶜ = 0
+
+/-- The reading with a tolerance: the points farther than `ε` from `M` have mass at most `δ`. -/
+def NearSet (μ : Measure E) (M : Set E) (ε δ : ℝ) : Prop :=
+  μ (cthickening ε M)ᶜ ≤ ENNReal.ofReal δ
+
+/-- The manifold hypothesis for a class `𝓜` of sets, a distance `ε` and a stray mass `δ`: some
+member of the class has all but `δ` of the mass of `μ` within `ε` of it. -/
+def Hypothesis (𝓜 : Set (Set E)) (μ : Measure E) (ε δ : ℝ) : Prop :=
+  ∃ M ∈ 𝓜, NearSet μ M ε δ
+
+/-- Mass that sits on `M` is near `M` for every tolerance. -/
+theorem OnSet.nearSet {μ : Measure E} {M : Set E} (h : OnSet μ M) (ε δ : ℝ) :
+    NearSet μ M ε δ :=
+  (measure_mono (compl_subset_compl.2 (self_subset_cthickening M))).trans (h.le.trans zero_le)
+
+/-- A larger class, a larger distance and a larger stray mass all make the hypothesis easier. -/
+theorem Hypothesis.mono {𝓜 𝓜' : Set (Set E)} {μ : Measure E} {ε ε' δ δ' : ℝ}
+    (h : Hypothesis 𝓜 μ ε δ) (h𝓜 : 𝓜 ⊆ 𝓜') (hε : ε ≤ ε') (hδ : δ ≤ δ') :
+    Hypothesis 𝓜' μ ε' δ' := by
+  obtain ⟨M, hM, hnear⟩ := h
+  refine ⟨M, h𝓜 hM, ?_⟩
+  exact (measure_mono (compl_subset_compl.2 (cthickening_mono hε M))).trans
+    (hnear.trans (ENNReal.ofReal_le_ofReal hδ))
+
+end Near
+
+section Covering
+
+variable {E : Type*} [PseudoMetricSpace E]
+
+/-- `N` closed balls of radius `r` cover `M`. -/
+def CoveredBy (M : Set E) (N : ℕ) (r : ℝ) : Prop :=
+  ∃ c : Fin N → E, M ⊆ ⋃ i, closedBall (c i) r
+
+/-- The bounded class: every set that `N` closed balls of radius `r` cover. -/
+def coveredSets (N : ℕ) (r : ℝ) : Set (Set E) :=
+  {M | CoveredBy M N r}
+
+/-- A subset of a covered set is covered by the same balls. -/
+theorem CoveredBy.mono {M M' : Set E} {N : ℕ} {r : ℝ} (h : CoveredBy M N r) (hM : M' ⊆ M) :
+    CoveredBy M' N r := by
+  obtain ⟨c, hc⟩ := h
+  exact ⟨c, hM.trans hc⟩
+
+/-- A union of two pieces is covered by the balls of both, so the counts add. This is how a union
+of manifolds enters the bounded class. -/
+theorem CoveredBy.union {M₁ M₂ : Set E} {N₁ N₂ : ℕ} {r : ℝ} (h₁ : CoveredBy M₁ N₁ r)
+    (h₂ : CoveredBy M₂ N₂ r) : CoveredBy (M₁ ∪ M₂) (N₁ + N₂) r := by
+  obtain ⟨c₁, hc₁⟩ := h₁
+  obtain ⟨c₂, hc₂⟩ := h₂
+  refine ⟨Fin.append c₁ c₂, ?_⟩
+  rintro x (hx | hx)
+  · obtain ⟨i, hi⟩ := mem_iUnion.1 (hc₁ hx)
+    exact mem_iUnion.2 ⟨Fin.castAdd N₂ i, by simpa using hi⟩
+  · obtain ⟨i, hi⟩ := mem_iUnion.1 (hc₂ hx)
+    exact mem_iUnion.2 ⟨Fin.natAdd N₁ i, by simpa using hi⟩
+
+/-- The points within `ε` of a set covered by `N` balls of radius `r` are covered by the `N` balls
+with the same centres and radius `r + ε`. -/
+theorem CoveredBy.cthickening {M : Set E} {N : ℕ} {r ε : ℝ} (hM : CoveredBy M N r)
+    (hr : 0 ≤ r) (hε : 0 ≤ ε) : CoveredBy (cthickening ε M) N (r + ε) := by
+  obtain ⟨c, hc⟩ := hM
+  refine ⟨c, ?_⟩
+  have h1 : M ⊆ Metric.cthickening r (range c) := by
+    intro x hx
+    obtain ⟨i, hi⟩ := mem_iUnion.1 (hc hx)
+    exact closedBall_subset_cthickening (mem_range_self i) r hi
+  have h2 : Metric.cthickening ε M ⊆ Metric.cthickening (r + ε) (range c) := by
+    refine (cthickening_subset_of_subset ε h1).trans ?_
+    rw [add_comm]
+    exact cthickening_cthickening_subset hε hr (range c)
+  intro x hx
+  have h3 := h2 hx
+  rw [(finite_range c).isCompact.cthickening_eq_biUnion_closedBall (add_nonneg hr hε)] at h3
+  simpa using h3
+
+/-- A finite set of `n` points is covered by `n` balls of any radius: one ball on each point. -/
+theorem coveredBy_finset (P : Finset E) {r : ℝ} (hr : 0 ≤ r) :
+    CoveredBy (P : Set E) P.card r := by
+  refine ⟨fun i => (P.equivFin.symm i : E), fun x hx => mem_iUnion.2 ⟨P.equivFin ⟨x, hx⟩, ?_⟩⟩
+  simp [hr]
+
+end Covering
+
+section Curve
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+open scoped ContDiff in
+/-- A smooth curve that is a graph over a line. `γ` is real-analytic (so differentiable any
+number of times), and some linear function `ℓ` on `E` reads the parameter back off the curve:
+`ℓ (γ t) = t` for every `t`. -/
+def IsGraphCurve (γ : ℝ → E) : Prop :=
+  ContDiff ℝ ω γ ∧ ∃ ℓ : E →L[ℝ] ℝ, ∀ t, ℓ (γ t) = t
+
+/-- The unbounded class: the images of smooth curves that are graphs over a line. Nothing limits
+their length or how sharply they bend. -/
+def graphCurves : Set (Set E) :=
+  {M | ∃ γ : ℝ → E, IsGraphCurve γ ∧ M = range γ}
+
+/-- Such a curve is differentiable to every order. -/
+theorem IsGraphCurve.contDiff {γ : ℝ → E} (h : IsGraphCurve γ) (n : WithTop ℕ∞) :
+    ContDiff ℝ n γ :=
+  h.1.of_le le_top
+
+/-- Such a curve never passes through the same point twice. -/
+theorem IsGraphCurve.injective {γ : ℝ → E} (h : IsGraphCurve γ) : Function.Injective γ := by
+  obtain ⟨-, ℓ, hℓ⟩ := h
+  exact Function.LeftInverse.injective hℓ
+
+/-- Such a curve is a closed embedding of the line: a homeomorphism onto its image, and the image
+is a closed set. So the curve does not come back arbitrarily close to itself and has no loose
+end. -/
+theorem IsGraphCurve.isClosedEmbedding {γ : ℝ → E} (h : IsGraphCurve γ) :
+    Topology.IsClosedEmbedding γ := by
+  obtain ⟨hγ, ℓ, hℓ⟩ := h
+  exact Function.LeftInverse.isClosedEmbedding hℓ ℓ.continuous hγ.continuous
+
+/-- The velocity of such a curve is never zero. -/
+theorem IsGraphCurve.deriv_ne_zero {γ : ℝ → E} (h : IsGraphCurve γ) (t : ℝ) :
+    deriv γ t ≠ 0 := by
+  obtain ⟨hγ, ℓ, hℓ⟩ := h
+  intro h0
+  have hd : HasDerivAt γ (deriv γ t) t := ((hγ.differentiable (by simp)) t).hasDerivAt
+  have h1 : HasDerivAt (fun t => ℓ (γ t)) (ℓ (deriv γ t)) t :=
+    ℓ.hasFDerivAt.comp_hasDerivAt t hd
+  have h2 : HasDerivAt (fun t => ℓ (γ t)) 1 t := by
+    have hid : (fun t => ℓ (γ t)) = id := funext hℓ
+    rw [hid]
+    exact hasDerivAt_id t
+  have h3 := h1.unique h2
+  rw [h0, map_zero] at h3
+  exact zero_ne_one h3
+
+end Curve
+
+end ManifoldHypothesis
