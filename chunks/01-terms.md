@@ -111,3 +111,5 @@ The review (`reviews/01-terms-round1.md`) passed this chunk with a score of 91 a
 - Mathlib is said to lack the reach, and to have a measure for volume that we did not use.
 - `iid` is placed in `Testing.lean`.
 - The net of Corollary 6 is described as a set of points, and the measurability condition on a test is stated.
+
+One passage above has since been overtaken. The paragraph on the two limits of the curve says that a version asking for a compact manifold, or for a prescribed dimension of two or more, is not reached by our theorems. Chunk 07 proves the same statements for compact manifolds of every dimension d with 1 ≤ d < D (`lean/ManifoldHypothesis/Compact.lean`, commit `ff1f182`).

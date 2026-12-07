@@ -54,5 +54,13 @@
     "chunk": "chunks/06-limits.md",
     "review": "reviews/06-limits-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "The same holds for closed surfaces of any dimension",
+    "summary": "The first results used a curve, which a reader might not accept as the kind of surface the hypothesis means. They now hold for surfaces that close up like a sphere, of any dimension below that of the data, since every finite set of points lies on one made by bending a round sphere, and so asking for such a surface adds nothing a sample can check.",
+    "chunk": "chunks/07-compact.md",
+    "review": "reviews/07-compact-round1.md",
+    "rounds": 1
   }
 ]

@@ -79,3 +79,5 @@ They are about curves, which have dimension one and are not compact. For a versi
 The review (`reviews/02-unbounded-round1.md`) passed this chunk with a score of 93 and asked for three qualifications. The chunk as it stood for that review is in commit `405003e`. All three are applied above: the sentence about a curve through every point of the space now says *graph curve* and D ≥ 2, the header names the two commits that date the predictions, and `IsGraphCurve.isSubmanifold` is placed in `Defs.lean`. The proof of the first theorem also gained two clauses the review asked for, on why ℓ is not zero and why the curve is real-analytic.
 
 The review suggested giving the length of the stretch of curve for the Gaussian in a thousand dimensions as a number. We did not, because the step from a length to a number of balls is not in Lean.
+
+The first sentence of *What these theorems do not say* has since been overtaken. Chunk 07 proves the same statements for compact manifolds of every dimension d with 1 ≤ d < D (`lean/ManifoldHypothesis/Compact.lean`, commit `ff1f182`).
