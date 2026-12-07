@@ -30,5 +30,13 @@
     "chunk": "chunks/03-exact.md",
     "review": "reviews/03-exact-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "A limit on the surface gives the claim content",
+    "summary": "Once the surface is limited, here to what a fixed number of small balls can cover, the hypothesis becomes a claim that some data pass and some fail. More sample points far apart than there are balls cannot all be near such a surface, and in sixteen dimensions a million small balls hold under a tenth of a bell-curve distribution.",
+    "chunk": "chunks/04-bounded.md",
+    "review": "reviews/04-bounded-round1.md",
+    "rounds": 1
   }
 ]

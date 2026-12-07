@@ -44,7 +44,7 @@ within ε of the set. Take D = 16, so k = 8. The denominator is 2^8·8! = 256·4
 
 **Theorem** (`stdGaussian_sixteen`, and `stdGaussian_sixteen_not_hypothesis` in `Examples.lean`). In 16 dimensions, a set covered by a million balls of radius r has at most a tenth of the mass of the standard Gaussian within ε of it, whenever r + ε ≤ 1. So the hypothesis for `coveredSets 1000000 r` fails for the standard Gaussian at (ε, 4/5). Even if four fifths of the mass were allowed to stray, no member would be near the rest.
 
-This is the counterpart of chunk 02. There, the same Gaussian was within any ε of a curve, up to any stray mass. The theorem just stated says what such a curve cannot be. If it has all but four fifths of the mass within ε, it is not covered by a million balls of any radius r with r + ε ≤ 1.
+This is the counterpart of chunk 02. There, the same Gaussian was within any ε of a curve, up to any stray mass. The theorem just stated says what the stretch of curve that does this cannot be. If a stretch of such a curve has all but four fifths of the mass within ε, that stretch is not covered by a million balls of any radius r with r + ε ≤ 1.
 
 ## From sets covered by balls to manifolds
 
@@ -52,20 +52,34 @@ Sets covered by balls are a stand-in for manifolds of bounded size and bending. 
 
 The containment carries results in one direction only.
 
-What carries over is failure. The hypothesis gets easier when the class grows (`Hypothesis.mono` in `Defs.lean`), so a distribution that fails it for `coveredSets N r` fails it for G(d, V, τ). The count for samples and the mass bound are statements about every member of the larger class, so they hold for every manifold in the smaller one. For instance, the uniform distribution on the unit ball has at most N·(r + ε)^D of its mass within ε of any manifold of G(d, V, τ). The number N does not depend on the surrounding dimension D. So when r + ε < 1 the bound shrinks by the factor r + ε with each dimension added to the surrounding space. Because C has no stated value we cannot give N as a number.
+What carries over is failure. The hypothesis gets easier when the class grows (`Hypothesis.mono` in `Defs.lean`), so a distribution that fails it for `coveredSets N r` fails it for G(d, V, τ). The count for samples and the mass bound are statements about every member of the larger class, so they hold for every manifold in the smaller one. For instance, the uniform distribution on the unit ball has at most N·(r + ε)^D of its mass within ε of any manifold of G(d, V, τ). The number N does not depend on the surrounding dimension D. So when r + ε < 1 the bound shrinks by the factor r + ε with each dimension added to the surrounding space. Because C has no stated value we cannot give N as a number. What the tests promise for the manifold class, and the lower bounds for it, are in chunks 05 and 06.
 
-What does not carry over is success. A distribution can satisfy the hypothesis for the covered class and sit on no manifold at all.
+What does not carry over is success. A distribution can satisfy the hypothesis for a covered class that contains the manifold class and sit on no manifold of lower dimension.
 
 **Theorem** (`uniformBall_covered_not_submanifold` in `Examples.lean`). The uniform distribution on a ball of radius R > 0 satisfies the hypothesis for `coveredSets 1 R` at (0, 0), since the ball covers itself. It sits on no submanifold of dimension below D whose charts have a continuous derivative.
 
-This example is for the reading *on*. For the reading *near* the same thing happens once ε is small. Take r = ε ≤ τ in the cited cover. A manifold of G(d, V, τ) then has within ε of it at most N·(2ε/R)^D of the mass of the uniform distribution on a ball of radius R (`uniformBall_cthickening_le`), with N of order V/ε^d. For D > d this goes to zero with ε, while one ball of radius R still holds all of the mass. This step rests on the cited corollary. It is not in Lean as a statement about manifolds, because the class G(d, V, τ) is not defined there.
+Take R ≥ 1, so that the one ball of radius R also covers every manifold of G(d, V, τ), which lies in the unit ball. Then `coveredSets 1 R` contains the manifold class. The uniform distribution on that ball satisfies the hypothesis for it and sits on no manifold of the class when d < D.
+
+This example is for the reading *on*. For the reading *near* the same distribution serves once ε is small. Take r = ε ≤ τ in the cited cover. A manifold of G(d, V, τ) then has within ε of it at most N·(2ε/R)^D of the mass of the uniform distribution on the ball of radius R (`uniformBall_cthickening_le`), with N of order V/ε^d. For D > d this goes to zero with ε, while the one ball of radius R still holds all of the mass. So the distribution is near a member of `coveredSets 1 R` and near no manifold of the class.
+
+The covered class in this example is the coarse one, a single ball of radius R. It is not the finer cover by N balls of radius ε. The same bound shows that the distribution fails the hypothesis for that finer class once ε is small. The step for the reading *near* rests on the cited corollary. It is not in Lean as a statement about manifolds, because the class G(d, V, τ) is not defined there.
 
 Three more points about the passage.
 
-- The dimension d of the manifold enters only through N, which grows like V/r^d. This is the exponential cost in the intrinsic dimension that the published bounds have. [NM10] report a number of samples that depends "exponentially on the intrinsic dimension".
-- A union of two covered sets is covered by the balls of both, and the counts add (`CoveredBy.union` in `Defs.lean`). So a union of finitely many manifolds, the form the hypothesis takes in [Brown23], is inside the same class with a larger N once each piece has a bound.
+- The dimension d of the manifold enters only through N. It enters through the factor 1/r^d, with r ≤ τ < 1, and through the constant C, which depends on d in a way [FMN16] does not state. The factor 1/r^d is the exponential cost in the intrinsic dimension that the published bounds have. [NM10] report a number of samples that depends "exponentially on the intrinsic dimension". Comparing across d at a fixed V is loose, because V is a volume of dimension d.
+- A union of two covered sets is covered by the balls of both, and the counts add (`CoveredBy.union` in `Defs.lean`). So a union of manifolds, the form the hypothesis takes in [Brown23], is inside the same class with a larger N once it has finitely many pieces and each piece has a bound.
 - [FMN16] measures nearness by the mean squared distance L(M, P). By `nearSet_of_meanSq_le` in `Defs.lean`, a mean squared distance of at most ε²δ gives nearness at (ε, δ), for ε > 0. So a distribution that is not near any member at (ε, δ) has mean squared distance more than ε²δ to every member. The converse direction is not proved here.
 
 ## What this chunk does not say
 
 It gives no way to compute N for a class of manifolds, because of the constant C. It does not say that a distribution satisfying the bounded hypothesis is near a manifold. And the worked cases are distributions with a density that is bounded above. A distribution with its mass piled up in a few small regions can satisfy the bounded hypothesis in any dimension, and nothing here says otherwise.
+
+## Changes after this chunk passed review
+
+The review (`reviews/04-bounded-round1.md`) passed this chunk with a score of 92 and asked for three qualifications. The chunk as it stood for that review is in commit `7d545d7`. All three are applied above.
+
+- The comparison with chunk 02 was empty as written. A graph curve is not compact, so no finite number of balls covers a whole one, with or without the theorem. The sentence is now about the stretch of curve that has the mass near it.
+- The example of a distribution that satisfies the covered version said it sits on no manifold at all. It sits on no manifold of lower dimension.
+- That example needs the covered class to contain the manifold class. The text now takes R ≥ 1 for that, and says that the class in the example is a single large ball and not the finer cover by N small ones.
+
+Three smaller points were taken up as well. The remark on the cost in the dimension d now carries the two cautions of the plan. The union of [Brown23] is said to be in the class once it has finitely many pieces. A sentence points to chunks 05 and 06 for what the tests and the lower bounds give for manifolds.
