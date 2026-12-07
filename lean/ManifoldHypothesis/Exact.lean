@@ -253,6 +253,26 @@ theorem not_hypothesis_graphCurves_zero (vol : Measure E) [vol.IsAddHaarMeasure]
   exact not_onSet_graphCurve vol hμ hD hγ
     ((nearSet_zero_zero_iff hγ.isClosedEmbedding.isClosed_range).1 hnear)
 
+/-- **At distance zero, allowing stray mass does not help.** In dimension two or more, a
+probability distribution that gives mass zero to sets of volume zero gives mass zero to every
+graph curve. So it fails the hypothesis for the class of graph curves at distance `0` with any
+stray mass `δ < 1`. -/
+theorem not_hypothesis_graphCurves_dist_zero (vol : Measure E) [vol.IsAddHaarMeasure]
+    {μ : Measure E} [IsProbabilityMeasure μ] (hμ : μ ≪ vol) (hD : 2 ≤ Module.finrank ℝ E) {δ : ℝ}
+    (hδ : δ < 1) : ¬ Hypothesis graphCurves μ 0 δ := by
+  rintro ⟨M, ⟨γ, hγ, rfl⟩, hnear⟩
+  have hclosed : IsClosed (range γ) := hγ.isClosedEmbedding.isClosed_range
+  have h0 : μ (range γ) = 0 :=
+    measure_eq_zero_of_locallyLowerDim vol hμ
+      (hγ.isSubmanifold.locallyLowerDim (by simp) (by omega))
+  have h1 : μ (range γ)ᶜ = 1 := by
+    rw [measure_compl hclosed.measurableSet (measure_ne_top _ _), h0, measure_univ, tsub_zero]
+  rw [NearSet, cthickening_zero, hclosed.closure_eq, h1] at hnear
+  have hlt : ENNReal.ofReal δ < 1 := by
+    rw [← ENNReal.ofReal_one]
+    exact (ENNReal.ofReal_lt_ofReal_iff one_pos).2 hδ
+  exact absurd hnear (not_le.2 hlt)
+
 end Charts
 
 section Noise

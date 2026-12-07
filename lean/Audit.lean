@@ -90,6 +90,7 @@ open ManifoldHypothesis
 #print axioms not_onSet_iUnion_isSubmanifold
 #print axioms not_onSet_graphCurve
 #print axioms not_hypothesis_graphCurves_zero
+#print axioms not_hypothesis_graphCurves_dist_zero
 #print axioms conv_absolutelyContinuous_vol
 #print axioms not_onSet_of_noise
 
