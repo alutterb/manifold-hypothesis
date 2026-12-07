@@ -15,7 +15,7 @@ low-dimensional about them.
 2. `stdGaussian_cthickening_le`: the standard Gaussian in dimension `D` puts mass at most
    `N * (r + ε) ^ D / (√2 ^ D * Γ(D / 2 + 1))` there. In an even dimension `D = 2 * k` this is
    `N * (r + ε) ^ (2 * k) / (2 ^ k * k!)` (`stdGaussian_cthickening_le_even`).
-3. `stdGaussian_sixteen`: in 16 dimensions, a million balls of radius 1 hold less than a tenth of
+3. `stdGaussian_sixteen`: in 16 dimensions, a million balls of radius 1 hold at most a tenth of
    the mass of the standard Gaussian.
 
 The file also proves the two facts about products of measures that the Gaussian bound needs and

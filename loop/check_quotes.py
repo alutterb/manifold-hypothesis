@@ -21,10 +21,11 @@ import unicodedata
 
 
 def norm(text):
+    text = text.replace("¾", "-")
     # A PDF may store ö as o plus a combining mark, and "fi" as one joined character.
     text = unicodedata.normalize("NFKC", text)
     text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    text = text.replace("–", "-").replace("—", "-").replace(" ", " ").replace("¾", "-")
+    text = text.replace("–", "-").replace("—", "-")
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)  # markdown links -> their text
     text = text.replace("\\%", "%")  # a LaTeX-escaped percent sign in an arXiv abstract
     text = re.sub(r"[*_​⁠⁡⁢⁣]", "", text)  # emphasis marks, zero-width chars

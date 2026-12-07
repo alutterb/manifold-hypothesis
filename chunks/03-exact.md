@@ -1,6 +1,6 @@
 # 03. On a manifold: false for every density, and beyond any test for the rest
 
-*Covers claims 1 (c) and 1 (d) of the plan. The theorems are in `lean/ManifoldHypothesis/Exact.lean` and `lean/ManifoldHypothesis/Untestable.lean`. One statement here was predicted before any proof was tried: A5 of `records/predictions.md`, that a density gives mass zero to a countable union of differentiable images of lower-dimensional spaces. The predictions were committed in `8246ada` at 01:18 UTC on 7 December 2026, and the first Lean file in `6b50087` at 01:57. The rest was not predicted: the form for submanifolds given by charts, the theorem about noise, the remark on finitely many values, and the two theorems about tests.*
+*Covers claims 1 (c) and 1 (d) of the plan. The theorems are in `lean/ManifoldHypothesis/Exact.lean`, `lean/ManifoldHypothesis/Untestable.lean`, `lean/ManifoldHypothesis/Unbounded.lean` and `lean/ManifoldHypothesis/Testing.lean`. One statement here was predicted before any proof was tried: A5 of `records/predictions.md`, that a density gives mass zero to a countable union of differentiable images of lower-dimensional spaces. The predictions were committed in `8246ada` at 01:18 UTC on 7 December 2026, and the first Lean file in `6b50087` at 01:57. The rest was not predicted: the form for submanifolds given by charts, the theorem about noise, the remark on finitely many values, and the two theorems about tests.*
 
 Chunk 02 showed that with nothing bounded every distribution is near a curve. This chunk takes the other reading for a distribution: all of its mass sits on a manifold of dimension below D. Under this reading some distributions satisfy the hypothesis and some do not. The difficulty is that the line between them is drawn by how the numbers were measured and stored, and that no sample can find it.
 
@@ -100,3 +100,5 @@ The review (`reviews/03-exact-round1.md`) passed this chunk with a score of 92 a
 - The condition D ≥ 2 is stated for the theorem at distance zero and attached to the right theorem.
 
 Two smaller points were also taken up. The summary now says that the theorem on refutation covers every distribution, including those with a density. The bound 1 − n²/m is stated for m ≥ n. The review suggested one example each of a distribution without a density for which the reading holds and fails. We did not add them, because they are not in Lean.
+
+- The header named only `Exact.lean` and `Untestable.lean` as the files of the theorems. It now names `Unbounded.lean` and `Testing.lean` as well, which hold `onSet_graphCurve_of_finite` and `iid_real_ge`. This correction was made in the check before the pull request, after the loop's reviews.
