@@ -78,6 +78,21 @@ open ManifoldHypothesis
 #print axioms card_sub_one_mul_le_of_length_le
 #print axioms IsGraphCurve.eVariationOn_eq_top
 
+-- With nothing bounded, compact manifolds of any dimension behave the same.
+#print axioms IsSubmanifold.image
+#print axioms exists_shear
+#print axioms exists_clm_injOn
+#print axioms isSubmanifold_sphere_inter
+#print axioms exists_compactSubmanifold_through_finite
+#print axioms hypothesis_of_forall_finite_subset
+#print axioms hypothesis_of_forall_finite_subset_of_compact
+#print axioms no_refutation_of_forall_finite_subset
+#print axioms hypothesis_compactSubmanifolds
+#print axioms hypothesis_compactSubmanifolds_of_compact
+#print axioms onSet_compactSubmanifold_of_finite
+#print axioms no_refutation_exact_compact
+#print axioms not_hypothesis_compactSubmanifolds_dist_zero
+
 -- Read exactly, it fails for every distribution with a density.
 #print axioms addHaar_image_eq_zero_of_finrank_lt
 #print axioms measure_iUnion_image_eq_zero

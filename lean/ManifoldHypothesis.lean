@@ -10,4 +10,5 @@ public import ManifoldHypothesis.Tolerant
 public import ManifoldHypothesis.Untestable
 public import ManifoldHypothesis.ClassSize
 public import ManifoldHypothesis.SecondMoment
+public import ManifoldHypothesis.Compact
 public import ManifoldHypothesis.Examples
