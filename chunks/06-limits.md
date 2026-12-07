@@ -144,3 +144,8 @@ The review (`reviews/06-limits-round1.md`) passed this chunk with a score of 92 
 - The comparison with [FMN16] counted one weakness and named two. It now counts two.
 
 Five smaller points were also taken up: the symbols of the formula of [FMN16] are marked as that paper's, the last column of the table is explained, the review that suggested the square is credited, the reason offered for the published gaps is said to be an analogy, and a sentence says where we expect most of the remaining gap to come from. That last sentence is an expectation and is not proved.
+
+Two statements above have since been overtaken by Lean results in commit `062788e`, made at 14:06 UTC on 7 December 2026 in answer to the first two points of the review. Chunk 08 presents them for review.
+
+- `no_confirmation_stray_sq`, `no_confirmation_stray_sq_covered` and the worked case of 1,632 samples no longer ask that the set of accepted samples be measurable. The verdict on the forecast therefore holds for every test, still with β < (1 − α)².
+- The three bounds from the margin now have versions for a test that is promised only data in a ball (`no_confirmation_ball`, `no_confirmation_stray_ball` and `no_confirmation_stray_sq_ball` in `Confined.lean`), under the condition that the class is small beside the ball. So the sentences above that say we prove no bound for data confined to a bounded region no longer hold as written.

@@ -111,3 +111,5 @@ The review (`reviews/05-testing-round1.md`) passed this chunk with a score of 92
 - The last section now says that the corollary it rests on is cited and not re-proved in Lean.
 
 Three smaller points were also taken up. The second case is now said to imply the statement about balls, which is the direction that is proved and used. The header names the commits of the two results that were not predicted and the third fact from another file. And the sentence on what an acceptance means now states what is proved.
+
+One statement above has since been overtaken. `no_confirmation_stray_sq` no longer asks for a measurable set of accepted samples (commit `062788e`, presented for review in chunk 08).
