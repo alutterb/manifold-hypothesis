@@ -78,5 +78,13 @@
     "chunk": "chunks/09-frame.md",
     "review": "reviews/09-frame-round2.md",
     "rounds": 2
+  },
+  {
+    "date": "2026-12-07",
+    "title": "Write-up accepted",
+    "summary": "The full write-up passed review with a score of 91, after nine sections that each passed on their own. Its headline is that the manifold hypothesis says nothing a sample can check until the surface is limited in size and bending, and that with such a limit a sample can refute it, at a cost in samples that we state.",
+    "chunk": "paper.md",
+    "review": "reviews/paper-round1.md",
+    "rounds": 1
   }
 ]
