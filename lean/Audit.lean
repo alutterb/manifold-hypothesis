@@ -222,3 +222,7 @@ open ManifoldHypothesis
 #print axioms no_confirmation_stray_orthonormal
 #print axioms six_thousand_fifteen_le
 #print axioms no_confirmation_stray_orthonormal_example
+#print axioms no_confirmation_stray_whole_space
+#print axioms no_confirmation_whole_space_example
+#print axioms no_confirmation_stray_whole_space_example_wide
+#print axioms no_confirmation_stray_whole_space_example

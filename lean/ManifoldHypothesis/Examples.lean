@@ -44,6 +44,11 @@ that Lean checks the arithmetic as well.
     least 6,015 samples.
 12. `no_confirmation_stray_wide_ball_example`: the same number in a space of any dimension, when
     `r + ε₁ ≤ 1 / 200`.
+13. `no_confirmation_whole_space_example`, `no_confirmation_stray_whole_space_example_wide`,
+    `no_confirmation_stray_whole_space_example`: for the class of all sets covered by `N ≥ 1`
+    balls and a test that is promised nothing, the jobs of items 2, 4 and 8 need at least 56, 14
+    and 6,015 samples. The floors 27, 5 and 1,632 of items 3, 5 and 8 hold for a class inside the
+    covered class as well.
 -/
 
 @[expose] public section
@@ -456,6 +461,76 @@ theorem no_confirmation_stray_wide_ball_example {r ε₀ ε₁ : ℝ} (hr : 0 �
     (by norm_num) (by norm_num) (by norm_num) A hacc
     fun ν hν hνK hfar => hrej ν hν hνK (e ▸ hfar)).2
   exact six_thousand_fifteen_le h
+
+omit [FiniteDimensional ℝ E] in
+/-- **For the covered class, 55 samples are not enough for the job of `covering_test_example`.**
+Suppose a test on `n`-samples accepts with probability at least 19/20 every distribution that
+satisfies the hypothesis for `N ≥ 1` balls with no stray mass, and accepts with probability at
+most 1/20 every distribution that leaves at least a twentieth of its mass farther than `ε₁` from
+every set covered by `N` balls of radius `r`. Then `n ≥ 56`. -/
+theorem no_confirmation_whole_space_example {N : ℕ} (hN : 0 < N) {r ε₀ ε₁ : ℝ} (hr : 0 ≤ r)
+    (hε₁ : 0 ≤ ε₁) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ →
+      Hypothesis (coveredSets N r) μ ε₀ 0 → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (1 / 20) →
+      (iid ν n).real A ≤ 1 / 20) :
+    56 ≤ n := by
+  have e : (0 : ℝ) + 1 / 20 = 1 / 20 := by norm_num
+  have h := (no_confirmation_stray_whole_space hN (δ := 0) (g := 1 / 20) (α := 1 / 20)
+    (β := 1 / 20) hr hε₁ le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num) A hacc
+    fun ν hν hfar => hrej ν hν (e ▸ hfar)).1
+  have h19 : ((1 : ℝ) - 1 / 20) / (1 / 20) = 19 := by norm_num
+  have h1 : ((1 : ℝ) - 0 - 1 / 20) / (1 / 20) = 19 := by norm_num
+  rw [h19, h1] at h
+  have hl2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog := log_nineteen_gt'
+  have hreal : (55 : ℝ) < n := by linarith
+  have hnat : 55 < n := by exact_mod_cast hreal
+  omega
+
+omit [FiniteDimensional ℝ E] in
+/-- **For the covered class, 13 samples are not enough for the job of `tolerant_test_example`.**
+Suppose a test on `n`-samples accepts with probability at least 19/20 every distribution that
+satisfies the hypothesis for `N ≥ 1` balls with a twentieth of the mass allowed to stray, and
+accepts with probability at most 1/20 every distribution that leaves at least a quarter of its
+mass farther than `ε₁` from every set covered by `N` balls of radius `r`. Then `n ≥ 14`. -/
+theorem no_confirmation_stray_whole_space_example_wide {N : ℕ} (hN : 0 < N) {r ε₀ ε₁ : ℝ}
+    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ →
+      Hypothesis (coveredSets N r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (1 / 4) →
+      (iid ν n).real A ≤ 1 / 20) :
+    14 ≤ n := by
+  have e : (1 : ℝ) / 20 + 1 / 5 = 1 / 4 := by norm_num
+  have h := (no_confirmation_stray_whole_space hN (δ := 1 / 20) (g := 1 / 5) (α := 1 / 20)
+    (β := 1 / 20) hr hε₁ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) A
+    hacc fun ν hν hfar => hrej ν hν (e ▸ hfar)).2
+  have h1 : ((1 : ℝ) - 1 / 20) ^ 2 / (1 / 20) = 361 / 20 := by norm_num
+  have h2 : ((1 : ℝ) / 20 + 1 / 5) * (1 - 1 / 20 - 1 / 5) / (1 / 5) ^ 2 = 75 / 16 := by norm_num
+  rw [h1, h2] at h
+  have hl2 : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog := log_361_div_20_gt
+  have hreal : (13 : ℝ) < n := by linarith
+  have hnat : 13 < n := by exact_mod_cast hreal
+  omega
+
+omit [FiniteDimensional ℝ E] in
+/-- **For the covered class, the job of `no_confirmation_stray_sq_example` needs 6,015 samples.**
+Suppose a test on `n`-samples accepts with probability at least 19/20 every distribution that
+satisfies the hypothesis for `N ≥ 1` balls with a twentieth of the mass allowed to stray, and
+accepts with probability at most 1/20 every distribution that leaves at least 11/200 of its mass
+farther than `ε₁` from every set covered by `N` balls of radius `r`. Then `n ≥ 6015`. -/
+theorem no_confirmation_stray_whole_space_example {N : ℕ} (hN : 0 < N) {r ε₀ ε₁ : ℝ}
+    (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ →
+      Hypothesis (coveredSets N r) μ ε₀ (1 / 20) → 1 - 1 / 20 ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (11 / 200) →
+      (iid ν n).real A ≤ 1 / 20) :
+    6015 ≤ n := by
+  have e : (1 : ℝ) / 20 + 1 / 200 = 11 / 200 := by norm_num
+  exact six_thousand_fifteen_le (no_confirmation_stray_whole_space hN (δ := 1 / 20)
+    (g := 1 / 200) (α := 1 / 20) (β := 1 / 20) hr hε₁ (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) A hacc fun ν hν hfar => hrej ν hν (e ▸ hfar)).2
 
 end Tests
 

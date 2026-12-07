@@ -45,8 +45,11 @@ margin goes to zero. For the class of all sets covered by `N` balls, a second co
 8. `no_confirmation_stray_orthonormal`: when the distance comes from an inner product and the
    space has at least `N` dimensions, a ball with `R ^ 2 > 2 * (r + ε₁) ^ 2` holds `2 * N` such
    points, namely `N` orthonormal vectors scaled by `R` and their negatives.
+9. `no_confirmation_stray_whole_space`: a test that is promised nothing is right in particular
+   about the distributions on a wide ball. So for this class the two bounds also hold for such a
+   test, in a space of dimension at least one.
 
-Items 5 to 8 are about the class of all sets covered by `N` balls. They do not carry over to a
+Items 5 to 9 are about the class of all sets covered by `N` balls. They do not carry over to a
 class inside it, such as a class of manifolds of bounded volume and reach, because the proof needs
 a member of the class that holds the first `N` points.
 -/
@@ -486,6 +489,24 @@ theorem no_confirmation_stray_wide_ball [Nontrivial E] {N : ℕ} (hN : 0 < N)
     (fun i j hij => hdist (N + i) (N + j) (fun h => hij (Fin.ext (by omega))))
     (fun i j => hdist i (N + j) (by omega)) hδ hg ?_ hα hβ A hacc hrej
   nlinarith
+
+/-- **The same for a test that is promised nothing.** A test that is right about every
+distribution is right about every distribution on a ball, and a wide ball has room for the
+points. So for the class of all sets covered by `N ≥ 1` balls, in a space of dimension at least
+one, the two bounds of `no_confirmation_stray_separated` hold whenever `δ + g ≤ 1 / 2`. Compare
+`no_confirmation_stray_covered` and `no_confirmation_stray_sq_covered`, which hold for a class
+inside the covered class as well. -/
+theorem no_confirmation_stray_whole_space [Nontrivial E] {N : ℕ} (hN : 0 < N)
+    {r ε₀ ε₁ δ g α β : ℝ} (hr : 0 ≤ r) (hε₁ : 0 ≤ ε₁) (hδ : 0 ≤ δ) (hg : 0 < g)
+    (hδg : δ + g ≤ 1 / 2) (hα : α < 1) (hβ : 0 < β) {n : ℕ} (A : Set (Fin n → E))
+    (hacc : ∀ μ : Measure E, IsProbabilityMeasure μ → Hypothesis (coveredSets N r) μ ε₀ δ →
+      1 - α ≤ (iid μ n).real A)
+    (hrej : ∀ ν : Measure E, IsProbabilityMeasure ν → FarFromAll ν N r ε₁ (δ + g) →
+      (iid ν n).real A ≤ β) :
+    (1 - δ - g) / g * Real.log ((1 - α) / β) ≤ n ∧
+      (δ + g) * (1 - δ - g) / g ^ 2 * Real.log ((1 - α) ^ 2 / β) ≤ n :=
+  no_confirmation_stray_wide_ball hN hr hε₁ (R := (2 * N - 1) * (r + ε₁) + 1) (by linarith) hδ hg
+    hδg hα hβ A (fun μ hμ _ h => hacc μ hμ h) (fun ν hν _ h => hrej ν hν h)
 
 end Separated
 
