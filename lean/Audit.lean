@@ -52,6 +52,8 @@ open ManifoldHypothesis
 -- The terms.
 #print axioms OnSet.nearSet
 #print axioms Hypothesis.mono
+#print axioms nearSet_zero_zero_iff
+#print axioms nearSet_of_meanSq_le
 #print axioms CoveredBy.union
 #print axioms CoveredBy.cthickening
 #print axioms coveredBy_finset
@@ -73,6 +75,8 @@ open ManifoldHypothesis
 #print axioms measure_iUnion_image_eq_zero
 #print axioms measure_compl_iUnion_image_eq_one
 #print axioms not_onSet_iUnion_image
+#print axioms measure_eq_zero_of_locallyLowerDim
+#print axioms not_onSet_of_locallyLowerDim
 #print axioms conv_absolutelyContinuous_vol
 #print axioms not_onSet_of_noise
 
@@ -114,3 +118,7 @@ open ManifoldHypothesis
 #print axioms mix_far_of_density
 #print axioms exists_alternative
 #print axioms no_confirmation
+#print axioms exists_empirical_iid_ge
+#print axioms reject_le_of_empirical
+#print axioms no_refutation_exact
+#print axioms no_confirmation_exact

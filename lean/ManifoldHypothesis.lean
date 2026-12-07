@@ -6,3 +6,4 @@ public import ManifoldHypothesis.Exact
 public import ManifoldHypothesis.Bounded
 public import ManifoldHypothesis.Spread
 public import ManifoldHypothesis.Testing
+public import ManifoldHypothesis.Untestable

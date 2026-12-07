@@ -14,14 +14,17 @@ on a ball, and anything observed through noise that has a density are of this ki
 2. `measure_iUnion_image_eq_zero`: so a distribution with a density gives mass zero to any
    countable union of such images. The pieces may have different dimensions.
 3. `not_onSet_iUnion_image`: so no probability distribution with a density sits on such a union.
-4. `conv_absolutelyContinuous_vol` and `not_onSet_of_noise`: adding independent noise that has a
+4. `measure_eq_zero_of_locallyLowerDim` and `not_onSet_of_locallyLowerDim`: the same for a set
+   given the way a submanifold is given, by a chart around each point (`LocallyLowerDim`).
+5. `conv_absolutelyContinuous_vol` and `not_onSet_of_noise`: adding independent noise that has a
    density, however small, gives a distribution with a density. Data on a manifold, measured with
    such noise, are no longer on any manifold of lower dimension.
 
-Every smooth manifold of dimension below that of the surrounding space, with or without boundary,
-is a countable union of images of the kind in item 2: it is covered by countably many charts, and
-each chart is a differentiable map from an open subset of a lower-dimensional space. The Lean
-statements are about such unions directly.
+The Lean statements are about unions of differentiable images and about sets that are locally
+such images. That a submanifold of dimension below that of the surrounding space, with or without
+boundary, is locally such an image is how a submanifold is defined: near each point it is the
+image of a piece of a lower-dimensional space under the inverse of a chart. That last step is
+not written in Lean, because Mathlib has no definition of a submanifold of `ℝ^D` to state it for.
 -/
 
 @[expose] public section
@@ -125,6 +128,52 @@ theorem not_onSet_iUnion_image (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Me
   exact zero_ne_one h1
 
 end Union
+
+section Charts
+
+/-- `M` is locally a differentiable image of a lower-dimensional space: every point of `M` has an
+open neighbourhood `U` such that the part of `M` inside `U` lies in the image of a set `s` of
+`ℝ^d` under a map that is differentiable on `s`, for some `d` below the dimension of `E`.
+
+A submanifold of dimension `d` given by charts has this property: near each of its points it is
+the image of a piece of `ℝ^d` under the inverse of a chart. -/
+def LocallyLowerDim (M : Set E) : Prop :=
+  ∀ p ∈ M, ∃ U : Set E, IsOpen U ∧ p ∈ U ∧ ∃ d : ℕ, d < Module.finrank ℝ E ∧
+    ∃ (g : (Fin d → ℝ) → E) (s : Set (Fin d → ℝ)), DifferentiableOn ℝ g s ∧ M ∩ U ⊆ g '' s
+
+/-- **A density gives no mass to a set that is locally of lower dimension.** Countably many of
+the neighbourhoods cover the set, because the space has a countable base of open sets, and each
+piece has volume zero. -/
+theorem measure_eq_zero_of_locallyLowerDim (vol : Measure E) [vol.IsAddHaarMeasure]
+    {μ : Measure E} (hμ : μ ≪ vol) {M : Set E} (hM : LocallyLowerDim M) : μ M = 0 := by
+  choose! U hUo hpU d hd g s hg hsub using hM
+  have hnhds : ∀ p ∈ M, U p ∈ nhdsWithin p M := fun p hp =>
+    mem_nhdsWithin_of_mem_nhds ((hUo p hp).mem_nhds (hpU p hp))
+  obtain ⟨t, htM, htc, hcov⟩ := TopologicalSpace.countable_cover_nhdsWithin hnhds
+  have hcov' : M ⊆ ⋃ p ∈ t, (M ∩ U p) := fun x hx => by
+    obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.1 (hcov hx)
+    exact mem_iUnion₂.2 ⟨p, hp, hx, hxp⟩
+  refine measure_mono_null hcov' ((measure_biUnion_null_iff htc).2 fun p hp => ?_)
+  have hdim : Module.finrank ℝ (Fin (d p) → ℝ) < Module.finrank ℝ E := by
+    simpa using hd p (htM hp)
+  exact hμ (measure_mono_null (hsub p (htM hp))
+    (addHaar_image_eq_zero_of_finrank_lt vol hdim (hg p (htM hp))))
+
+/-- **The exact reading fails for every distribution with a density, chart form.** A probability
+distribution that gives mass zero to sets of volume zero does not sit on any set that is locally
+a differentiable image of a lower-dimensional space. -/
+theorem not_onSet_of_locallyLowerDim (vol : Measure E) [vol.IsAddHaarMeasure] {μ : Measure E}
+    [IsProbabilityMeasure μ] (hμ : μ ≪ vol) {M : Set E} (hM : LocallyLowerDim M) :
+    ¬ OnSet μ M := by
+  intro h
+  have h0 := measure_eq_zero_of_locallyLowerDim vol hμ hM
+  have h1 : (1 : ℝ≥0∞) ≤ 0 := by
+    calc (1 : ℝ≥0∞) = μ univ := measure_univ.symm
+      _ ≤ μ M + μ Mᶜ := measure_univ_le_add_compl _
+      _ = 0 := by rw [h0, h, add_zero]
+  exact absurd h1 (by simp)
+
+end Charts
 
 section Noise
 

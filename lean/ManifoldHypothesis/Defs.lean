@@ -19,9 +19,10 @@ fixes them.
 
 Two classes are used. `graphCurves` is a class with no bound on length or bending: smooth curves
 that are graphs over a line. `coveredSets N r` is a bounded class: every set that `N` closed balls
-of radius `r` cover. Manifolds of bounded volume and bending have such a cover (a published fact
-that is cited in the write-up and not proved here), and so do unions of them, with or without
-boundary. So whatever is proved for every member of `coveredSets N r` holds for them too.
+of radius `r` cover. A manifold of bounded volume and bending has such a cover, with a number of
+balls set by the bounds (a published fact that the write-up cites and this project does not
+prove), and a union of sets with covers has one too (`CoveredBy.union`). So whatever is proved
+for every member of `coveredSets N r` holds for those manifolds and their unions.
 
 The distance from a point to a set is the infimum of its distances to the points of the set.
 `Metric.cthickening ε M` is Mathlib's name for the set of points at distance at most `ε` from `M`.
@@ -55,6 +56,32 @@ def Hypothesis (𝓜 : Set (Set E)) (μ : Measure E) (ε δ : ℝ) : Prop :=
 theorem OnSet.nearSet {μ : Measure E} {M : Set E} (h : OnSet μ M) (ε δ : ℝ) :
     NearSet μ M ε δ :=
   (measure_mono (compl_subset_compl.2 (self_subset_cthickening M))).trans (h.le.trans zero_le)
+
+/-- For a closed set, "near at distance zero with no stray mass" says the same as "on". -/
+theorem nearSet_zero_zero_iff {μ : Measure E} {M : Set E} (hM : IsClosed M) :
+    NearSet μ M 0 0 ↔ OnSet μ M := by
+  rw [NearSet, OnSet, cthickening_zero, hM.closure_eq, ENNReal.ofReal_zero, nonpos_iff_eq_zero]
+
+/-- **A small mean squared distance puts most of the mass near.** If the mean of the squared
+distance from a `μ`-random point to `M` is at most `ε ^ 2 * δ`, then the points farther than `ε`
+from `M` have mass at most `δ`. This is Markov's inequality. The distance is `Metric.infEDist`,
+the distance to a set with values in `[0, ∞]`. -/
+theorem nearSet_of_meanSq_le [OpensMeasurableSpace E] {μ : Measure E} {M : Set E} {ε δ : ℝ}
+    (hε : 0 < ε) (h : ∫⁻ x, infEDist x M ^ 2 ∂μ ≤ ENNReal.ofReal (ε ^ 2 * δ)) :
+    NearSet μ M ε δ := by
+  have h0 : ENNReal.ofReal ε ^ 2 ≠ 0 := pow_ne_zero 2 (ENNReal.ofReal_pos.2 hε).ne'
+  have htop : ENNReal.ofReal ε ^ 2 ≠ ∞ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
+  have hsub : (cthickening ε M)ᶜ ⊆ {x | ENNReal.ofReal ε ^ 2 ≤ infEDist x M ^ 2} := by
+    intro x hx
+    have hlt : ENNReal.ofReal ε < infEDist x M := not_le.1 hx
+    exact pow_le_pow_left' hlt.le 2
+  calc μ (cthickening ε M)ᶜ ≤ μ {x | ENNReal.ofReal ε ^ 2 ≤ infEDist x M ^ 2} := measure_mono hsub
+    _ ≤ (∫⁻ x, infEDist x M ^ 2 ∂μ) / ENNReal.ofReal ε ^ 2 :=
+        meas_ge_le_lintegral_div (measurable_infEDist.pow_const 2).aemeasurable h0 htop
+    _ ≤ ENNReal.ofReal δ := by
+        rw [ENNReal.div_le_iff h0 htop]
+        refine h.trans (le_of_eq ?_)
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow hε.le, mul_comm]
 
 /-- A larger class, a larger distance and a larger stray mass all make the hypothesis easier. -/
 theorem Hypothesis.mono {𝓜 𝓜' : Set (Set E)} {μ : Measure E} {ε ε' δ δ' : ℝ}
