@@ -54,6 +54,7 @@ open ManifoldHypothesis
 #print axioms Hypothesis.mono
 #print axioms nearSet_zero_zero_iff
 #print axioms nearSet_of_meanSq_le
+#print axioms CoveredBy.mono_right
 #print axioms CoveredBy.union
 #print axioms CoveredBy.cthickening
 #print axioms coveredBy_finset

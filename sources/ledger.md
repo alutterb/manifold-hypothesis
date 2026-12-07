@@ -86,7 +86,9 @@ Michael Robinson, Sourya Dey, Tony Chiang. *Token embeddings violate the manifol
 
 > "all four token subspaces cannot locally be manifolds with large reach"
 
-Used for: a published statement that any finite sample lies on a manifold of high curvature, which is our first theorem in words; and a published test that is run on real data, assumes a reach, and says of itself that it can reject and cannot confirm.
+> "Fefferman et al. [2016] presented a test for whether data lie on a manifold with a specified embedded reach, but did not present the values of constants that are critical for practical implementation."
+
+Used for: a published statement that any finite sample lies on a manifold of high curvature, which is our first theorem in words; a published test that is run on real data, assumes a reach, and says of itself that it can reject and cannot confirm; and the remark that the constants of [FMN16] have no stated values.
 
 ## Statements of the hypothesis
 

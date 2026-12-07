@@ -112,6 +112,16 @@ theorem CoveredBy.mono {M M' : Set E} {N : ℕ} {r : ℝ} (h : CoveredBy M N r) 
   obtain ⟨c, hc⟩ := h
   exact ⟨c, hM.trans hc⟩
 
+/-- More balls, or larger ones, still cover. So the bounded class grows with `N` and with `r`,
+and a set covered by at most `N` balls is covered by `N`. -/
+theorem CoveredBy.mono_right [Nonempty E] {M : Set E} {N N' : ℕ} {r r' : ℝ}
+    (h : CoveredBy M N r) (hN : N ≤ N') (hr : r ≤ r') : CoveredBy M N' r' := by
+  obtain ⟨c, hc⟩ := h
+  refine ⟨fun i => if hi : (i : ℕ) < N then c ⟨i, hi⟩ else Classical.arbitrary E, fun x hx => ?_⟩
+  obtain ⟨i, hi⟩ := mem_iUnion.1 (hc hx)
+  refine mem_iUnion.2 ⟨⟨i, i.2.trans_le hN⟩, ?_⟩
+  simpa using closedBall_subset_closedBall hr hi
+
 /-- A union of two pieces is covered by the balls of both, so the counts add. This is how a union
 of manifolds enters the bounded class. -/
 theorem CoveredBy.union {M₁ M₂ : Set E} {N₁ N₂ : ℕ} {r : ℝ} (h₁ : CoveredBy M₁ N₁ r)
