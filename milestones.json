@@ -38,5 +38,13 @@
     "chunk": "chunks/04-bounded.md",
     "review": "reviews/04-bounded-round1.md",
     "rounds": 1
+  },
+  {
+    "date": "2026-12-07",
+    "title": "A sample can refute the limited version",
+    "summary": "For the limited version, a simple test asks whether the allowed number of small balls can cover the sample, and we prove how many samples it needs to catch data that miss the hypothesis by a margin. With 100 balls, 20,000 samples are enough when a twentieth of the data lie far from every such surface, whatever the dimension of the data.",
+    "chunk": "chunks/05-testing.md",
+    "review": "reviews/05-testing-round1.md",
+    "rounds": 1
   }
 ]
