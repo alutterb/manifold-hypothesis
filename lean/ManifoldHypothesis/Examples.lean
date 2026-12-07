@@ -32,6 +32,8 @@ that Lean checks the arithmetic as well.
    least 95.
 8. `no_confirmation_stray_sq_example`: a test with a measurable acceptance set needs at least
    1,632 samples to separate a stray mass of 1/20 from one of 11/200, where item 5 gives 277.
+9. `tolerant_test_example_close`: the tolerant test does that job, for 100 balls, with
+   200,000,000 samples of which 10,500,000 may stray.
 -/
 
 @[expose] public section
@@ -133,6 +135,46 @@ theorem tolerant_test_example [SecondCountableTopology E] {μ : Measure E}
       linarith
   · intro h
     refine tolerant_test_rejects_of_sample_size (a := 9 / 100) (by norm_num) hr hε (by norm_num)
+      (by norm_num) (by norm_num) h ?_ ?_
+    · norm_num
+    · rw [hβ]
+      push_cast
+      linarith
+
+/-- `200000000 < 2 ^ 28`, so `log 200000000 < 28 * log 2`. -/
+theorem log_two_hundred_million_lt : Real.log 200000000 < 28 * Real.log 2 := by
+  have h : Real.log (200000000 : ℝ) < Real.log ((2 : ℝ) ^ 28) :=
+    Real.log_lt_log (by positivity) (by norm_num)
+  rwa [Real.log_pow] at h
+
+/-- **Two hundred million samples for the close job.** Run the tolerant covering test with 100
+balls of radius `r + ε` on 200,000,000 independent draws, and let it accept when the balls cover
+all but 10,500,000 of them (5.25 percent).
+
+* If some set covered by 100 balls of radius `r` has all but a twentieth of the mass of `μ` within
+  `ε` of it, the test rejects with probability at most 1/20.
+* If every such set leaves at least 11/200 of the mass of `μ` farther than `r + 2 * ε` away, the
+  test accepts with probability at most 1/20. -/
+theorem tolerant_test_example_close [SecondCountableTopology E] {μ : Measure E}
+    [IsProbabilityMeasure μ] {r ε : ℝ} (hr : 0 ≤ r) (hε : 0 ≤ ε) :
+    (Hypothesis (coveredSets 100 r) μ ε (1 / 20) →
+        (iid μ 200000000).real (tolerantAccept 100 (r + ε) 10500000 200000000)ᶜ ≤ 1 / 20) ∧
+      (FarFromAll μ 100 r (r + 2 * ε) (11 / 200) →
+        (iid μ 200000000).real (tolerantAccept 100 (r + ε) 10500000 200000000) ≤ 1 / 20) := by
+  have h2 : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
+  have h20 := log_twenty_lt
+  have h7 := log_two_hundred_million_lt
+  have hβ : Real.log (1 / (1 / 20 : ℝ)) = Real.log 20 := by norm_num
+  constructor
+  · intro h
+    refine tolerant_test_accepts_of_sample_size (a := 9 / 4000) (by norm_num) hr hε (by norm_num)
+      (by norm_num) (by norm_num) h ?_ ?_
+    · norm_num
+    · rw [hβ]
+      push_cast
+      linarith
+  · intro h
+    refine tolerant_test_rejects_of_sample_size (a := 9 / 4000) (by norm_num) hr hε (by norm_num)
       (by norm_num) (by norm_num) h ?_ ?_
     · norm_num
     · rw [hβ]

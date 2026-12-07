@@ -159,6 +159,7 @@ open ManifoldHypothesis
 #print axioms no_confirmation_stray
 #print axioms no_confirmation_stray_covered
 #print axioms tolerant_test_example
+#print axioms tolerant_test_example_close
 #print axioms no_confirmation_stray_example_wide
 #print axioms no_confirmation_stray_example
 #print axioms uniformBall_covered_not_submanifold

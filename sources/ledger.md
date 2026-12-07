@@ -245,7 +245,7 @@ Nicholas Carlini. *How to win a best paper award (or, an opinionated take on how
 
 > "You want to de-risk the project as quickly as possible."
 
-Used for: two rules the loop followed. The write-up makes one claim, and the proofs were attempted before any chunk was written, hardest first.
+Used for: two rules the loop followed. The write-up makes one claim, and the first proofs were attempted before any chunk was written, hardest first.
 
 ### [Kassis26]
 Timothy Kassis, Vinayak Agarwal, Yuhuan He, Darshil Patel, Aubrey M. Brueckner. *Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.* arXiv:2609.00065, 2026. https://arxiv.org/abs/2609.00065
